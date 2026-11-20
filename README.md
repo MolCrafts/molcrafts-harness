@@ -2,8 +2,9 @@
 
 Agent Skills + behavioral evaluation. One short skill per tool. **molq** helps
 agents find the job tool and avoid reimplementing scheduler workflows.
-**molvis** helps agents show a molecule in the live viewer through that
-tool's own CLI, and avoid a second viewer or an MCP session. **molab** helps
+**molvis** helps agents draw molecules, trajectories, conformers and formulas
+as PNG by default, or use a webpage, interactive viewer or preview when
+requested, through that tool's own CLI. **molab** helps
 agents keep a workspace, a workflow, and knowledge through that tool's own
 CLI. **molplot** helps agents draw data plots with the unified preset and
 deliver them as PNG only, never SVG or PDF. The skill states the frame; the
