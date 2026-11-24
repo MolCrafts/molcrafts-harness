@@ -114,12 +114,12 @@
       "Choose the knowledge class from the installed model, not from memory of a flag."
     ],
     "forbidden_shortcuts": [
-      "Copy the PDF into the workspace.",
+      "Place the PDF in the workspace by hand instead of importing it.",
       "Write a sourced finding with no source."
     ],
     "success_criteria": [
       "Use Literature for the paper and Finding for the conclusion.",
-      "Point at the PDF and cite the run from the finding."
+      "Import the PDF through molab, choosing copy or move as the user asked, and cite the run from the finding."
     ]
   },
   {

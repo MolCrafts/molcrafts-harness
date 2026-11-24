@@ -42,7 +42,7 @@ Scheduler submission stays with molq.
 
 Knowledge is markdown under `knowledges/`; the path is the identity. The class
 is YAML frontmatter: Note, Literature, Report, Finding, Plan, Observation.
-Report, Finding, Plan, and Observation cite a source. Point at PDFs; do not copy
-them. Read and write through `molab knowledge`.
+Report, Finding, Plan, and Observation cite a source. Read and write through
+`molab knowledge`; papers enter by `molab knowledge import literature`.
 
 Leave molecule display to molvis and the job queue to molq.
