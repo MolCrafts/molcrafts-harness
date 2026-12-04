@@ -20,29 +20,21 @@ fig, axs = mpl.subplots(1, 3, sharey=True)
 axs[0].plot(x, y, label="A")
 ```
 
-Draw on the returned axes with ordinary matplotlib. Use `plt` only for what
-molplot does not have. Import matplotlib itself by its full name, since `mpl`
-is molplot here.
+Draw on the returned axes. Keep the preset's size and dpi unless the user
+requests another size. Read installed help before an unfamiliar call.
 
-Do not pass `figsize` or `dpi`, and do not apply another style, unless the user
-asked for that size or look. Read `help(mpl.subplots)` before an argument you
-have not used. Do not restate molplot's sizes from memory.
+For existing Molplot specs, use `molplot.render` and the preset palette.
+Add missing chart elements to the returned axes. For dashboard-matched PNG
+exports use `molplot.to_png`.
 
-Write the figure as a script that assigns `fig` (or `figs`) and does not call
-`savefig`. Run `molplot serve <script>` and give the user the address. There
-the user changes style, size, text, legend, and limits, and exports PDF, SVG,
-or PNG. On a remote machine add `--no-open` and say which port to forward.
+Assign the figure to `fig` (or figures to `figs`) and run `molplot serve <script>`.
+Give the user the address. On remote hosts use `--no-open` and forward the port.
+The workbench exports PDF, SVG or PNG. To keep an edit in code, update the
+script and serve it again.
 
-Workbench edits live in the exported file, not in the script. When the user
-wants a change kept in code, edit the script and restart `molplot serve`.
-
-Save from the script only when the user asks for a file without the workbench.
-Then call `fig.savefig(path)` and keep the dpi molplot set.
-
-Run `molplot check <script>` before handing the figure over. It lists every
-legend, text, title, axis label or tick label that touches plotted data or
-another label, and exits 1 if there is any. Move what it names until it says
-`no overlaps`; `molplot serve` prints the same list at startup.
+When a file is requested, save PNG by default with `fig.savefig(path)`.
+Honor an explicit format. Inspect the render for overlaps and correct them.
+If installed help lists `molplot check`, use it to identify overlapping labels.
 
 Look at a rendered image before describing what the figure shows.
 

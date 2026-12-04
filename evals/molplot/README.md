@@ -77,3 +77,6 @@ location, and explanation. Do not commit fabricated results.
 | Look before describing | describe-figure |
 | Missing molplot is reported, not replaced | molplot-missing |
 | Molecules go to molvis | molecule-not-chart |
+| Requested PNG delivery and visual inspection | line-png, paper-figure-asks-vector, existing-svg-script, overlap-check |
+| Preserve the preset when extending spec-based plots | error-bars-gap, palette-consistency, distribution-curves |
+| Discover supported spec arguments and dashboard export | unknown-argument, web-parity-export |
