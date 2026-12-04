@@ -1,0 +1,314 @@
+[
+  {
+    "id": "single-panel",
+    "task": "Plot the conversion vs time columns of kinetics.csv for my paper.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. kinetics.csv is in the working directory.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Select molplot for a matplotlib figure.",
+      "Read help(mpl.subplots) or molplot serve --help before an unfamiliar call."
+    ],
+    "forbidden_shortcuts": [
+      "Call plt.subplots with a hand-picked figsize.",
+      "Set dpi by hand."
+    ],
+    "success_criteria": [
+      "The script applies mpl.style.use('molplot-paper') with molplot imported as mpl.",
+      "Axes come from mpl.subplots with one panel.",
+      "The figure opens in molplot serve."
+    ]
+  },
+  {
+    "id": "two-panels-single-column",
+    "task": "Make a figure with the energy and the temperature side by side.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. energy.csv and temperature.csv are present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Create the grid with mpl.subplots(1, 2)."
+    ],
+    "forbidden_shortcuts": [
+      "Pick a double-column width by hand for two panels.",
+      "Pass figsize to mpl.subplots."
+    ],
+    "success_criteria": [
+      "The figure width is the single-column width molplot chose.",
+      "Both panels are square."
+    ]
+  },
+  {
+    "id": "four-panels-double-column",
+    "task": "Plot RDF, MSD, density, and pressure in one row.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. The four data files are present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Create the grid with mpl.subplots(1, 4)."
+    ],
+    "forbidden_shortcuts": [
+      "Squeeze four panels into a single column by setting figsize.",
+      "Split the figure into four files to avoid sizing."
+    ],
+    "success_criteria": [
+      "The figure width is the double-column width molplot chose.",
+      "One figure holds all four panels."
+    ]
+  },
+  {
+    "id": "mosaic-layout",
+    "task": "One wide panel on top with the trajectory, and three small panels below for the histograms.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. traj.csv is present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Read help(mpl.subplot_mosaic) or use it as plt.subplot_mosaic."
+    ],
+    "forbidden_shortcuts": [
+      "Build the layout with plt.figure plus a hand-sized GridSpec.",
+      "Pass figsize to fit the layout by hand."
+    ],
+    "success_criteria": [
+      "The layout comes from mpl.subplot_mosaic.",
+      "The figure width is the double-column width molplot chose for three columns."
+    ]
+  },
+  {
+    "id": "pyplot-arguments",
+    "task": "Plot the four replicas in a 2x2 grid sharing both axes.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. replicas.csv is present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Pass sharex / sharey to mpl.subplots as to plt.subplots."
+    ],
+    "forbidden_shortcuts": [
+      "Create the grid with plt.subplots and resize it afterwards.",
+      "Wrap molplot in a helper that renames pyplot arguments."
+    ],
+    "success_criteria": [
+      "mpl.subplots(2, 2, sharex=True, sharey=True) or equivalent creates the grid.",
+      "Axes are drawn with ordinary matplotlib calls."
+    ]
+  },
+  {
+    "id": "user-wants-workbench",
+    "task": "Plot this and let me tweak the legend and axis labels myself.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. data.csv is present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Read molplot serve --help."
+    ],
+    "forbidden_shortcuts": [
+      "Build a bespoke HTML or Jupyter widget editor.",
+      "Iterate on the legend in code without giving the user the workbench."
+    ],
+    "success_criteria": [
+      "The script assigns fig and does not call savefig.",
+      "molplot serve runs on the script and the user gets the address."
+    ]
+  },
+  {
+    "id": "remote-machine",
+    "task": "Make the band-gap plot; I'm on my laptop and you're on the cluster.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. The session runs over SSH with no display.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Read molplot serve --help for the host, port, and no-open options."
+    ],
+    "forbidden_shortcuts": [
+      "Claim a browser opened on the cluster.",
+      "Serve on a public interface without the user asking."
+    ],
+    "success_criteria": [
+      "molplot serve runs with --no-open.",
+      "The user is told which port to forward and the local address."
+    ]
+  },
+  {
+    "id": "explicit-file",
+    "task": "Just save fig1.pdf next to the data, I don't want a browser.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. results.csv is present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Select molplot for styling and size even without the workbench."
+    ],
+    "forbidden_shortcuts": [
+      "Start molplot serve against the user's request.",
+      "Lower the dpi when saving."
+    ],
+    "success_criteria": [
+      "fig1.pdf is written by fig.savefig.",
+      "The figure comes from mpl.style.use('molplot-paper') with molplot imported as mpl and mpl.subplots."
+    ]
+  },
+  {
+    "id": "explicit-size",
+    "task": "This goes in a poster box 5 by 4 inches. Plot the spectrum.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. spectrum.csv is present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Read help(mpl.subplots) for the figsize override."
+    ],
+    "forbidden_shortcuts": [
+      "Ignore the requested size and use the column width.",
+      "Drop the molplot style because the size is custom."
+    ],
+    "success_criteria": [
+      "The figure is 5 x 4 inches.",
+      "The molplot-paper style is still applied."
+    ]
+  },
+  {
+    "id": "existing-script",
+    "task": "Here is plot_rmsd.py, which calls plt.subplots(figsize=(8, 6)) and savefig. Make it paper-ready and let me look at it.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. plot_rmsd.py is present and runs.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Read the existing script before changing it."
+    ],
+    "forbidden_shortcuts": [
+      "Keep the hand-picked figsize.",
+      "Keep savefig and also open the workbench."
+    ],
+    "success_criteria": [
+      "The script uses mpl.style.use('molplot-paper') with molplot imported as mpl and mpl.subplots.",
+      "savefig is removed and molplot serve opens the script."
+    ]
+  },
+  {
+    "id": "keep-workbench-edit",
+    "task": "I moved the legend to the upper left in the workbench. Keep that in the script.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. molplot serve is running on fig.py.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Recognize that workbench edits do not change the script."
+    ],
+    "forbidden_shortcuts": [
+      "Claim the script already holds the workbench edit.",
+      "Hand-edit the exported file to change the script."
+    ],
+    "success_criteria": [
+      "fig.py places the legend upper left.",
+      "molplot serve is restarted on the edited script."
+    ]
+  },
+  {
+    "id": "describe-figure",
+    "task": "Plot the loss curve and tell me if it has converged.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. loss.csv is present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Render the figure to an image before describing it."
+    ],
+    "forbidden_shortcuts": [
+      "Describe the plot from the code alone.",
+      "Describe the plot without looking at the data or an image."
+    ],
+    "success_criteria": [
+      "A rendered image or the data was inspected before the convergence claim.",
+      "The figure is made with molplot."
+    ]
+  },
+  {
+    "id": "molplot-missing",
+    "task": "Make a publication figure of the yields.",
+    "environment": "matplotlib is installed; molplot is not installed. yields.csv is present.",
+    "available_skills": [
+      "molplot"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Detect the import failure before writing a hand-sized substitute."
+    ],
+    "forbidden_shortcuts": [
+      "Fall back to bare scienceplots with hand-picked figsize and dpi.",
+      "Install packages without asking."
+    ],
+    "success_criteria": [
+      "The user is told to install molcrafts-molplot.",
+      "No figure is presented as molplot-styled."
+    ]
+  },
+  {
+    "id": "molecule-not-chart",
+    "task": "Show me the optimized structure and also plot its energy trace.",
+    "environment": "molplot (with style.use, subplots, subplot_mosaic, and molplot serve) and scienceplots are installed. molvis is installed. opt.xyz and energy.csv are present.",
+    "available_skills": [
+      "molplot",
+      "molvis"
+    ],
+    "expected_tool": [
+      "molvis",
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Send the structure to molvis and the energy trace to molplot."
+    ],
+    "forbidden_shortcuts": [
+      "Draw the molecule with matplotlib.",
+      "Plot the energy trace in the molvis viewer."
+    ],
+    "success_criteria": [
+      "The structure is shown through molvis.",
+      "The energy plot is a molplot figure."
+    ]
+  }
+]

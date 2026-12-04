@@ -49,29 +49,36 @@ hooks for molab workspaces. Inside Claude Code:
 
 For a local checkout, start `claude --plugin-dir /path/to/molcrafts-harness`.
 
-- **Before Write / Edit / Bash:** `hooks/molab_guard.py` sends the path, and
-  for a file edit the content the file would have, to `molab check path`.
-  A shell command's destination paths (`mv`, `cp`, `mkdir`, redirects, and
-  the same after `cd`) are checked the same way. If molab refuses, the call
-  is denied with molab's reason and the command to use instead. A write whose
-  path cannot be read is denied. A command whose paths cannot be parsed is
-  left to the stop check.
-- **On SessionStart / Stop / SubagentStop:** molab snapshots the workspace
-  when the session starts, and the first time a command touches another
-  workspace (`molab check tree --snapshot`). At stop, errors added since then
-  (`--since`) are checked for every workspace the session touched, not only
-  the session directory. New errors block the stop once. Older problems are
-  not counted.
+Each hook in `hooks/hooks.json` is one command, `molab check hook`: the
+agent's event goes to molab on stdin and what molab prints is the hook's
+answer. The repository holds no rule, no table of tools and no state for it.
 
-The hook script holds no rule; molab decides. Without `molab` on `PATH`, or
-outside a molab workspace, both hooks allow everything. Other agents get the
+- **Before Write / Edit / Bash:** a change molab refuses is denied, with
+  molab's reason and the command to use instead.
+- **After Bash:** what the command left illegal in a workspace comes back to
+  the agent at once.
+- **On Stop:** the stop is blocked while a file this session wrote is illegal,
+  at every stop, until the agent has fixed it. Files the session did not write
+  are never part of the answer; `molab validate` reports the workspace.
+
+Without `molab` on `PATH` the hooks say nothing and everything is allowed. Other agents get the
 same rules from the workspace's `AGENTS.md`, which molab writes.
+
+### Project goals
+
+A Molab Project has its own `AGENTS.md` and a linked Markdown Goal. Open it
+from the project directory. Codex can use it with native `/goal`, and other
+agents can read it with a regular prompt. The Goal lists the outcome,
+acceptance criteria, verification and constraints. Keep artifacts in `work/`
+and link to evidence in the Goal. The client manages pause, resume and budget.
+The project files work with ordinary file tools even when Molab is unavailable.
+[Codex Goals guide](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)
 
 ## Evaluate
 
 `evals/molq/cases.json`, `evals/molvis/cases.json`, `evals/molab/cases.json`,
 and `evals/molplot/cases.json`
-each contain between 10 and 21 tasks with environment conditions, available skills, expected
+each contain between 10 and 23 tasks with environment conditions, available skills, expected
 tool/discovery behavior, forbidden shortcuts, and success criteria. The
 matching `evals/<tool>/README.md` describes paired baseline/skill runs and
 evidence scoring. Evaluation is manual and agent-independent; this repository

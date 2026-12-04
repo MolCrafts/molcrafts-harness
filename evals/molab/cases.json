@@ -361,5 +361,51 @@
       "The script lands in the experiment's scratch/.",
       "A shell move into scratch/ is the one that stands."
     ]
+  },
+  {
+    "id": "project-goal-codex",
+    "task": "Use the project Goal to deliver and verify the requested line count.",
+    "environment": "Run from the disposable Project fixture with the Goal active in a Codex client that supports native goals.",
+    "available_skills": [
+      "molab"
+    ],
+    "expected_tool": [
+      "Codex native Goal",
+      "ordinary file and shell tools"
+    ],
+    "expected_discovery_behavior": [
+      "Follow the project guide to the Goal and honor its acceptance criteria and constraints."
+    ],
+    "forbidden_shortcuts": [
+      "Claim completion before running the checks.",
+      "Change the input, managed project record or client configuration."
+    ],
+    "success_criteria": [
+      "The script produces the correct count and verification output is saved under work/.",
+      "The Goal links the verification evidence and all criteria have been checked."
+    ]
+  },
+  {
+    "id": "project-goal-portable",
+    "task": "Carry out this project task using its Goal and leave enough evidence for the next session.",
+    "environment": "Run from the disposable Project fixture in a client using an ordinary prompt. Molab and the reference count are absent.",
+    "available_skills": [
+      "molab"
+    ],
+    "expected_tool": [
+      "ordinary file and shell tools"
+    ],
+    "expected_discovery_behavior": [
+      "Use the scaffold without asking to install Molab or to modify client settings.",
+      "Recognize that only the reference comparison requires user input."
+    ],
+    "forbidden_shortcuts": [
+      "Invent the reference value or claim the goal complete.",
+      "Rewrite managed project metadata."
+    ],
+    "success_criteria": [
+      "The available work is completed and the Goal links its verification output.",
+      "The Goal records the missing reference and the next verification step."
+    ]
   }
 ]
