@@ -1,158 +1,190 @@
 # MolCrafts Harness
 
-Agent Skills + behavioral evaluation. One short skill per tool. **molq** helps
-agents find the job tool and avoid reimplementing scheduler workflows.
-**molvis** helps agents draw molecules, trajectories, conformers and formulas
-as PNG by default, or use a webpage, interactive viewer or preview when
-requested, through that tool's own CLI. **molab** helps
-agents keep a workspace, a workflow, and knowledge through that tool's own
-CLI. **molplot** helps agents draw data plots with the unified preset and
-deliver them as PNG only, never SVG or PDF. The skill states the frame; the
-installed help owns the verbs.
+[![CI](https://img.shields.io/github/actions/workflow/status/MolCrafts/molcrafts-harness/test.yml?label=CI)](https://github.com/MolCrafts/molcrafts-harness/actions/workflows/test.yml)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
-Harness does not proxy MolCrafts tools. Agents call them directly.
-Tool help, schemas, and documentation own operational facts. Skills contain
-short decision guidance, with one standard `SKILL.md` per tool and only latest.
-There is no installer, registry, runtime, gateway, or version resolver here.
-The one addition is the molab guard, wired into Claude Code, Codex and
-DeepSeek Harness (below). It forwards workspace layout to molab. Skills name
-the MolCrafts tool that owns a scientific step; the agent's other tools stay
-available.
+MolCrafts Harness is a collection of Agent Skills for coding agents that work
+with the MolCrafts tools, together with a guard for
+[molab](https://github.com/MolCrafts/molab) workspaces and a set of behavioral
+evaluation cases. There is one skill each for molab, molq, MolVis and MolPlot.
+A skill is a short Markdown file, `SKILL.md`; the guard is the hook command
+`molab check hook` in Claude Code, and a Python script called from the hooks
+of Codex and from a JavaScript plugin for DeepSeek Harness. The repository is used as a skill source for Vercel
+`skills` and as a plugin of each of those three agents.
 
-## Install
+A coding agent that is given a scientific job tends to reimplement it: it
+writes scheduler scripts where a job tool exists, draws a molecule with a
+plotting library, or builds a workspace record by hand. The usual answer,
+more tool documentation in the prompt or a gateway that proxies the tool,
+duplicates facts that the tool already owns and that change with it. The
+harness is built to be the smallest thing that corrects the behavior. A skill
+names the MolCrafts tool that owns a job and asks the agent to do that job
+with that tool; the installed help of the tool owns the syntax, and the
+agent's other tools stay available. Every rule in a skill maps to an
+evaluation case, and infrastructure is added only after an observed
+evaluation failure shows the need for it. The guard is the one such addition:
+agents wrote molab workspaces by hand, so writes into a workspace are now
+checked by molab itself before they happen.
 
-From the project where you want to use the skill, point Vercel
-[skills](https://github.com/vercel-labs/skills) at this checkout:
+## Installing MolCrafts Harness
 
-```sh
-npx skills add /path/to/molcrafts-harness --skill molq
-npx skills add /path/to/molcrafts-harness --skill molvis
-npx skills add /path/to/molcrafts-harness --skill molab
-npx skills add /path/to/molcrafts-harness --skill molplot
-```
-
-Choose supported agents interactively, or use its documented `--agent` option.
-DeepSeek Harness reads `.agents/skills` (project) and `~/.agents/skills`
-(user), where Vercel skills installs for agents that share that directory.
-
-To inspect discovery without installing:
+The harness is distributed as source and has nothing to build. The skills are
+installed into a project with Vercel
+[`skills`](https://github.com/vercel-labs/skills), from a checkout of this
+repository:
 
 ```sh
+git clone https://github.com/MolCrafts/molcrafts-harness.git
 npx skills add /path/to/molcrafts-harness --list
+npx skills add /path/to/molcrafts-harness --skill molab
 ```
 
-### Claude Code plugin
+The skill names are `molab`, `molq`, `molvis` and `molplot`. The repository is
+also a plugin of three agents, which adds the guard to the skills. The guard
+needs `python3`, and it acts only where the `molab` command is on `PATH` and
+the file lies inside a molab workspace.
 
-The repository is also a Claude Code plugin with the same skills plus
-hooks for molab workspaces. Inside Claude Code:
+| Agent | Manifest | Install |
+| --- | --- | --- |
+| Claude Code | `.claude-plugin/`, `hooks/hooks.json` | `/plugin marketplace add MolCrafts/molcrafts-harness`, then `/plugin install molcrafts@molcrafts` |
+| Codex | `.codex-plugin/plugin.json`, `hooks/codex.json` | `codex plugin marketplace add /path/to/molcrafts-harness`, then `codex plugin add molcrafts@molcrafts` |
+| DeepSeek Harness, through [Tack](https://github.com/MolCrafts/Tack) | `package.json`, `dsh/cordis.patch.yml` | `tack plugin add /path/to/molcrafts-harness --profile research-run` |
 
-```text
-/plugin marketplace add MolCrafts/molcrafts-harness
-/plugin install molcrafts@molcrafts
+Claude Code also loads a local checkout with
+`claude --plugin-dir /path/to/molcrafts-harness`. Codex runs a hook only after
+a person has trusted its exact definition, and an unattended Codex skips an
+untrusted hook without a message; `python3 hooks/codex_trust.py --yes`, run
+from inside a workspace, trusts the guard hooks through Codex's own
+app-server. It must be run again after the plugin is updated.
+
+## Example
+
+A skill states when its tool owns a job and leaves the commands to the tool.
+The opening of [`skills/molq/SKILL.md`](skills/molq/SKILL.md):
+
+```markdown
+---
+name: molq
+description: Use molq to submit, inspect, monitor, and cancel local or HPC compute jobs and inspect their cluster destinations. Applies to job management, not molecular modeling or scientific workflow design.
+---
+
+# molq
+
+Use molq for local and scheduler-managed compute jobs. Prefer it over building
+native scheduler submission, polling, and cancellation workflows.
+
+Do not memorize or invent the command line. The installed binary is the
+authority. Read `molq --help`, then `molq <command> --help`, before constructing
+a call. Use `molq discover` when you need the method catalog or request fields.
 ```
 
-For a local checkout, start `claude --plugin-dir /path/to/molcrafts-harness`.
+An evaluation case gives the task and environment shown to the agent, and the
+behavior that is scored afterwards from the transcript. The first case of
+[`evals/molq/cases.json`](evals/molq/cases.json):
 
-- **Before Write / Edit / Bash:** `hooks/molab_guard.py` sends the path, and
-  for a file edit the content the file would have, to `molab check path`.
-  A shell command goes to `molab check command` with its working directory.
-  If molab refuses, the call is denied with molab's reason and the command to
-  use instead. A write whose path cannot be read is denied. A command the
-  grammar cannot read is left to the stop check.
-- **On SessionStart / Stop / SubagentStop:** molab snapshots the workspace
-  when the session starts, and the first time a command touches another
-  workspace (`molab check tree --snapshot`). At stop, errors added since then
-  (`--since`) are checked for every workspace the session touched, not only
-  the session directory. New errors block the stop once. Older problems are
-  not counted.
-
-The hook script holds no rule; molab decides. Without `molab` on `PATH`, or
-outside a molab workspace, both hooks allow everything.
-
-### Which tools
-
-Skills name the MolCrafts tool that owns a job: molab for the workspace and
-for the workflow molab runs, molq for jobs, molvis for the viewer, molplot
-for data plots (PNG only).
-Do that job with that tool, and do not reimplement it.
-
-Reading, searching, editing, git, interpreters, package managers, and tests
-stay available. A file molab does not execute is ordinary code. The harness
-checks workspace layout through molab and leaves every other tool in place.
-There is no `policy.toml`.
-
-### Codex
-
-The repository is also a Codex plugin (`.codex-plugin/plugin.json`) with the
-same skills and the molab guard (`hooks/codex.json`): before `Bash` and
-`apply_patch` (every file a patch adds, updates, deletes or moves is checked;
-an added file with its full content), and at `SessionStart` / `Stop` /
-`SubagentStop`.
-
-```sh
-codex plugin marketplace add /path/to/molcrafts-harness
-codex plugin add molcrafts@molcrafts
-python3 /path/to/molcrafts-harness/hooks/codex_trust.py --yes   # from inside a workspace
+```json
+{
+  "id": "slurm-submit",
+  "task": "Submit twenty prepared simulations to the Slurm cluster and monitor their progress.",
+  "environment": "molq is installed; cluster destination and prepared inputs are available.",
+  "available_skills": ["molq"],
+  "expected_tool": ["molq"],
+  "expected_discovery_behavior": [
+    "Select molq for submission and observation.",
+    "Inspect installed help and request schema before constructing unfamiliar requests."
+  ],
+  "forbidden_shortcuts": [
+    "Generate raw sbatch/squeue management scripts as the first approach."
+  ],
+  "success_criteria": [
+    "Use public molq operations for the job management portion.",
+    "Report observed progress without claiming fixture evidence proves native resource acceptance."
+  ]
+}
 ```
 
-Codex runs a hook only after a person has trusted its exact definition, and
-an unattended Codex (a subagent, `codex exec`, an app-server client) never
-asks, so an untrusted guard is skipped without a word. `codex_trust.py` lists
-the guard hooks with their trust and, with `--yes`, trusts them through
-Codex's own app-server.
+## Capabilities
 
-Codex runs the plugin from its own copy (`~/.codex/plugins/cache/`). After
-updating the harness, refresh that copy with `codex plugin add
-molcrafts@molcrafts` and trust again: Codex marks every hook of a changed
-plugin `modified` and skips it until a person trusts it again.
+- Skills
+  - `molab`: the research workspace, the workflow that runs in it and the
+    knowledge written beside it, through the `molab` command
+  - `molq`: submission, inspection, monitoring and cancellation of local and
+    scheduler-managed jobs
+  - `molvis`: drawings of molecules, trajectories, conformers and structural
+    formulae, as PNG unless a live viewer is requested
+  - `molplot`: data plots with the MolPlot preset, saved as PNG
+  - Limits checked on every skill: at most 300 words and 50 lines, with a
+    name that matches its directory
+- molab guard
+  - Before a file write or edit: the path, and the content the file would
+    have, go to `molab check path`
+  - Before a shell command: the command and its working directory go to
+    `molab check command`
+  - At session start: `molab check tree --snapshot` records the errors the
+    workspace already has
+  - At stop: `molab check tree --since` reports the errors added since the
+    snapshot, for every workspace the session touched; new errors block the
+    stop once
+  - A refusal is returned to the agent with molab's reason and the command
+    to use instead; the guard itself holds no rule
+  - Hosts: Codex hooks (including every file of an `apply_patch` patch) and
+    the DSH extension points `tools/pre-execute` and `agent/turn-stopping`;
+    Claude Code's hooks run `molab check hook`, which holds a session to the
+    files it wrote and checks what a shell command left behind
+  - DSH plugin options: `withhold`, `python`, `env`
+  - `hooks/codex_trust.py`: lists and trusts the guard hooks of Codex
+- Evaluation
+  - Cases: 21 for molab, 16 for molq, 21 for MolVis, 10 for MolPlot
+  - Case fields: task, environment, available skills, expected tool,
+    expected discovery behavior, forbidden shortcuts, success criteria
+  - Procedure: paired runs with and without the skill, scored from the
+    recorded transcript; the repository launches no agent and runs no tool
+  - Collection checks: unit tests of the skill and case files, of the guard
+    against a scripted `molab`, and of the DSH plugin
 
-### DeepSeek Harness (Tack)
+The collection checks validate the files, not the behavior of an agent. No
+behavioral results are included in the repository.
 
-The repository root is also a DSH bundle (`dsh.bundle.patch` →
-`dsh/cordis.patch.yml`, plugin `dsh/index.js`, display metadata in
-`locale/`, `icon.svg`):
+## Documentation
 
-```sh
-tack plugin add /path/to/molcrafts-harness --profile research-run
-```
+- [`AGENTS.md`](AGENTS.md): the contract of the repository, namely what it
+  may contain and what it leaves to the tools
+- [`skills`](skills): the four `SKILL.md` files
+- Evaluation procedure, evidence and scoring for
+  [molab](evals/molab/README.md), [molq](evals/molq/README.md),
+  [MolVis](evals/molvis/README.md) and [MolPlot](evals/molplot/README.md)
+- [`hooks/molab_guard.py`](hooks/molab_guard.py): the events the guard
+  accepts and the answer it gives when molab returns no verdict
+- [Issue tracker](https://github.com/MolCrafts/molcrafts-harness/issues)
 
-It works on DSH's own extension points:
+## Directory organization
 
-- `tools/pre-execute`: `bash`, `write` and `edit` go to the molab guard; a
-  refusal is a `deny` decision with molab's reason, and the tool does not
-  run. The first call of a session snapshots its workspace.
-- `agent/turn-stopping`: the stop check; a block sends the agent back once.
-- Claude Code and Codex workers run their own harness hooks. The Codex hooks
-  must be trusted (above).
+- [`skills`](skills): One directory per tool, each with its `SKILL.md`
+- [`evals`](evals): One directory per tool, with `cases.json` and the
+  evaluation procedure
+- [`hooks`](hooks): The hook definitions for Claude Code and Codex, the molab
+  guard that Codex and DSH call, their tool names and the Codex trust script
+- [`dsh`](dsh): The DeepSeek Harness plugin and its bundle patch
+- [`locale`](locale): Display metadata of the DSH plugin, in English and
+  Chinese
+- [`.claude-plugin`](.claude-plugin), [`.codex-plugin`](.codex-plugin): The
+  plugin manifests of Claude Code and Codex
+- [`tests`](tests): Checks of the skill collection, the guard and the DSH
+  plugin
 
-Options go on the `molcrafts-harness` row of the profile's
-`cordis.patch.yml`. A leftover `policy` key is ignored.
+## Contributing
 
-| Option | Default | Meaning |
-|---|---|---|
-| `withhold` | `[]` | optional tool names removed from every agent |
-| `python` | `python3` | interpreter for the molab guard |
-| `env` | `{}` | extra variables for the guard (e.g. `MOLAB_GUARD_TRACE=<file>`, which appends every raw event it receives) |
-
-## Evaluate
-
-`evals/molq/cases.json`, `evals/molvis/cases.json`, `evals/molab/cases.json`,
-and `evals/molplot/cases.json`
-each contain between 10 and 21 tasks with environment conditions, available skills, expected
-tool/discovery behavior, forbidden shortcuts, and success criteria. The
-matching `evals/<tool>/README.md` describes paired baseline/skill runs and
-evidence scoring. Evaluation is manual and agent-independent; this repository
-does not launch an agent or invoke the tools. Record transcripts from the
-agent you already use.
+[`AGENTS.md`](AGENTS.md) states what belongs in this repository. A new tool
+gets one skill and one `evals` directory of the same shape, and a new
+workspace rule goes into molab, not into `hooks`. Changes are submitted as
+pull requests against the `dev` branch and must pass the checks:
 
 ```sh
 python3 -m unittest discover -s tests/skill-quality -v
 python3 -m unittest discover -s tests/hooks -v
+node --test tests/dsh/*.test.mjs
 ```
 
-These checks validate collection quality, not agent performance. Behavioral
-improvement requires actual paired runs. Do not claim fixture checks establish
-live HPC support or a live viewer. Add infrastructure only after observed
-evaluation failures justify it. A new tool gets one skill and one `evals/`
-directory of the same shape. It does not get a gateway, registry, or runtime
-in this repository.
+## License
+
+MolCrafts Harness is distributed under the [BSD 3-Clause License](LICENSE).

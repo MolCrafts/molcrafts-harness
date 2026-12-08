@@ -28,15 +28,11 @@ class ToolNameTests(unittest.TestCase):
     def test_host_matchers_are_the_inventory(self):
         names = json.loads((ROOT / "hooks" / "tools.json").read_text())
         covered = set(names["write"]) | set(names["shell"]) | set(names["patch"])
-        claude = _matcher(ROOT / "hooks" / "hooks.json", ("hooks", "PreToolUse", 0, "matcher"))
         codex = _matcher(ROOT / "hooks" / "codex.json", ("hooks", "PreToolUse", 0, "matcher"))
-        self.assertEqual(claude, names["hosts"]["claude"])
         self.assertEqual(codex, names["hosts"]["codex"])
-        advertised = [*claude, *codex, *names["hosts"]["dsh"].values()]
-        self.assertTrue(set(advertised) <= covered)
-        self.assertIn("search_replace", names["write"])
-        self.assertIn("hashline_edit", names["write"])
-        self.assertIn("run_terminal_command", names["shell"])
+        # Claude Code runs `molab check hook` itself; the guard knows only what Codex and DSH send.
+        advertised = {*codex, *names["hosts"]["dsh"].values()}
+        self.assertEqual(advertised, covered)
         guard = _guard()
         self.assertEqual(guard.WRITE_TOOLS, set(names["write"]))
         self.assertEqual(guard.SHELL_TOOLS, set(names["shell"]))
