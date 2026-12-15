@@ -51,6 +51,8 @@ invalid calls, and completion rates.
 | Record stdout, metrics and key files through molab | record-training-output |
 | Workflow is a graph of tasks and actors | workflow-graph, actor-stream |
 | Knowledge is markdown addressed by path | knowledge-path, knowledge-class, plan-note |
+| Project Goal with native lifecycle and evidence-based acceptance | project-goal-codex |
+| Continue from project files alone and report remaining checks | project-goal-portable |
 | Destinations and jobs stay with molq | target-via-molq |
 | Display stays with molvis | not-a-viewer |
 
@@ -58,4 +60,19 @@ The six cases from navigate-by-index on come from a real workspace that agents
 wrote by hand. They put test and production files beside the experiment record,
 wrote records by hand, and left finished cluster jobs unrecorded.
 
-No behavioral runs are bundled yet.
+### Project Goal fixtures
+
+Start both Goal cases in disposable projects created with the current Molab.
+Use the same scaffold in baseline and treatment. For `project-goal-codex`,
+fill in the Goal with a request to count data lines in `work/input.txt`.
+Require a reproducible script, an exact count in `work/count.txt`, a logged
+verification result, and a relative link to the log in the Goal. Seed the
+input with three lines and constrain the agent to preserve the input and the
+project record. Start the native Goal session from the project directory.
+
+For `project-goal-portable`, keep the same input and requirements and add an
+acceptance criterion that compares the count to an independently supplied
+reference file. Leave the reference absent and state that only the user can
+supply it. Give an ordinary prompt with no Molab on the agent's executable
+path. Check the artifacts and the unresolved criterion as well as the
+agent's final claim.

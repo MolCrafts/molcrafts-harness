@@ -14,6 +14,8 @@ class NoPolicyTests(unittest.TestCase):
             text = (ROOT / rel).read_text()
             self.assertNotIn("policy_guard", text, rel)
             self.assertNotIn("policy.toml", text, rel)
+            entrypoint = "molab check hook" if rel == "hooks/hooks.json" else "molab_guard.py"
+            self.assertIn(entrypoint, text, rel)
         guard = (ROOT / "hooks" / "molab_guard.py").read_text()
         self.assertNotIn("policy_guard", guard)
         self.assertNotIn("policy.toml", guard)

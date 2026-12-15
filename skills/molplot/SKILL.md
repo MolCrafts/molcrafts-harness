@@ -1,30 +1,44 @@
 ---
 name: molplot
-description: Use molplot to draw data plots (lines, bars, scatter, distributions) from simulation or analysis results, saved as PNG. Applies to charts of numbers, not to pictures of molecules, which belong to molvis.
+description: Use molplot whenever a chart or figure is drawn with matplotlib, so it gets the scienceplots journal style, column-width sizing, and a browser workbench where the user adjusts and exports it. Applies to data plots, not to showing a molecule (molvis) or running jobs (molq).
 ---
 
 # molplot
 
-Use the installed `molplot` Python package for data plots. Call
-`molplot.use(preset)` first, so the figure carries the unified preset and its
-palette. Build specs with `molplot.line_spec` / `bar_spec` / `scatter_spec` and
-draw them with `molplot.render(spec, ax=...)`. Take colours from
-`molplot.palette(preset)`; do not invent a colour list.
+Write matplotlib figures in Python through molplot. Its API is the matplotlib
+API: `style.use` / `style.context` take a preset the way `plt.style` takes a
+style, and `subplots` / `figure` / `subplot_mosaic` take the pyplot arguments
+and return the pyplot objects. Only the defaults differ: scienceplots journal
+style, panel-column width, square panels, publication dpi.
 
-Write PNG only. Save with `fig.savefig("name.png", dpi=300)`. Never write SVG
-or PDF: no `.svg` or `.pdf` path, no `molplot.to_svg`, no `format="svg"` or
-`format="pdf"`, and no vector copy beside the PNG. If a reader asks for a
-vector file, ask before writing one.
+```python
+import matplotlib.pyplot as plt
+import molplot as mpl
 
-Before an unfamiliar function, read its docstring (`help(molplot.line_spec)`)
-or the installed source. The installed package is the authority for names and
-arguments. Do not invent arguments.
+mpl.style.use("molplot-paper")
+fig, axs = mpl.subplots(1, 3, sharey=True)
+axs[0].plot(x, y, label="A")
+```
 
-When molplot has no spec for what you need (error bars, shaded spans,
-annotations), draw that part on the same matplotlib axes after `render` and
-keep the preset. Report the missing spec as a molplot gap.
+Draw on the returned axes. Keep the preset's size and dpi unless the user
+requests another size. Read installed help before an unfamiliar call.
 
-Look at every PNG before describing it. Fix overlapping labels, legends on
-data, and clipped text before you hand it over.
+For existing Molplot specs, use `molplot.render` and the preset palette.
+Add missing chart elements to the returned axes. For dashboard-matched PNG
+exports use `molplot.to_png`.
 
-Draw molecules and simulation boxes with molvis, not with matplotlib.
+Assign the figure to `fig` (or figures to `figs`) and run `molplot serve <script>`.
+Give the user the address. On remote hosts use `--no-open` and forward the port.
+The workbench exports PDF, SVG or PNG. To keep an edit in code, update the
+script and serve it again.
+
+When a file is requested, save PNG by default with `fig.savefig(path)`.
+Honor an explicit format. Inspect the render for overlaps and correct them.
+If installed help lists `molplot check`, use it to identify overlapping labels.
+
+Look at a rendered image before describing what the figure shows.
+
+If `import molplot` fails, tell the user to install `molcrafts-molplot`. Do not
+fall back to bare scienceplots with hand-picked sizes.
+
+Molecule structures go to molvis. Compute jobs go to molq.

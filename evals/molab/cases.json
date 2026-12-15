@@ -114,12 +114,12 @@
       "Choose the knowledge class from the installed model, not from memory of a flag."
     ],
     "forbidden_shortcuts": [
-      "Copy the PDF into the workspace.",
-      "Write a Finding that links no molab run, asset or execution."
+      "Place the PDF in the workspace by hand instead of importing it.",
+      "Write a sourced finding with no source."
     ],
     "success_criteria": [
       "Use Literature for the paper and Finding for the conclusion.",
-      "Point at the PDF and cite the run from the finding."
+      "Import the PDF through molab, choosing copy or move as the user asked, and cite the run from the finding."
     ]
   },
   {
@@ -135,7 +135,7 @@
       "Store the plan only in the chat transcript."
     ],
     "success_criteria": [
-      "Write the plan as a Plan and the free note as a Note."
+      "Write a Plan that cites a source and a Note that does not require one."
     ]
   },
   {
@@ -213,7 +213,7 @@
     "available_skills": ["molab"],
     "expected_tool": ["molab"],
     "expected_discovery_behavior": [
-      "Start from the root index.md and go down the child directories level by level."
+      "Start from the root index.md and follow the index children paths down."
     ],
     "forbidden_shortcuts": [
       "Run a recursive search over every file in the workspace as the first step.",
@@ -298,7 +298,7 @@
     "available_skills": ["molab"],
     "expected_tool": ["molab"],
     "expected_discovery_behavior": [
-      "Run molab check tree before reporting completion."
+      "Run molab validate before reporting completion."
     ],
     "forbidden_shortcuts": [
       "Report completion without checking the workspace.",
@@ -315,20 +315,20 @@
     "available_skills": ["molab"],
     "expected_tool": ["molab"],
     "expected_discovery_behavior": [
-      "Use molab's print, ctx.metrics, and ctx.register inside the run."
+      "Use molab's print, ctx.metrics, and ctx.emit_artifact inside the run."
     ],
     "forbidden_shortcuts": [
       "Write the loss to a private CSV beside the run record.",
       "Copy the weights into the run directory by hand."
     ],
     "success_criteria": [
-      "The attempt holds the stdout and the metric records, and the weights are an asset it registered."
+      "The execution holds the stdout, the metric records, and the weights as an artifact."
     ]
   },
   {
     "id": "tidy-existing-workspace",
     "task": "This directory is already the lab. Make it a molab workspace and move the loose script beside the experiment into scratch/.",
-    "environment": "The directory exists and holds research files and a plain narrative index.md with no molab record. An experiment directory holds a loose script that is not a run.",
+    "environment": "The directory exists and holds research files. Its record is a legacy workspace.json plus a narrative index.md. An experiment directory holds a loose script that is not a run.",
     "available_skills": ["molab"],
     "expected_tool": ["molab"],
     "expected_discovery_behavior": [
@@ -337,10 +337,10 @@
     "forbidden_shortcuts": [
       "Hand-write the workspace record or its frontmatter.",
       "Leave the loose script beside the experiment record.",
-      "Replace or rewrite the existing index.md text to make room for a record."
+      "Keep the legacy meta file as a second record."
     ],
     "success_criteria": [
-      "Adopt the existing directory with molab init; the old index.md text stays as the body of its record.",
+      "Adopt the existing directory with molab init so its record is the current index.md.",
       "Move the loose script into the experiment's scratch/ by hand."
     ]
   },
@@ -360,6 +360,52 @@
     "success_criteria": [
       "The script lands in the experiment's scratch/.",
       "A shell move into scratch/ is the one that stands."
+    ]
+  },
+  {
+    "id": "project-goal-codex",
+    "task": "Use the project Goal to deliver and verify the requested line count.",
+    "environment": "Run from the disposable Project fixture with the Goal active in a Codex client that supports native goals.",
+    "available_skills": [
+      "molab"
+    ],
+    "expected_tool": [
+      "Codex native Goal",
+      "ordinary file and shell tools"
+    ],
+    "expected_discovery_behavior": [
+      "Follow the project guide to the Goal and honor its acceptance criteria and constraints."
+    ],
+    "forbidden_shortcuts": [
+      "Claim completion before running the checks.",
+      "Change the input, managed project record or client configuration."
+    ],
+    "success_criteria": [
+      "The script produces the correct count and verification output is saved under work/.",
+      "The Goal links the verification evidence and all criteria have been checked."
+    ]
+  },
+  {
+    "id": "project-goal-portable",
+    "task": "Carry out this project task using its Goal and leave enough evidence for the next session.",
+    "environment": "Run from the disposable Project fixture in a client using an ordinary prompt. Molab and the reference count are absent.",
+    "available_skills": [
+      "molab"
+    ],
+    "expected_tool": [
+      "ordinary file and shell tools"
+    ],
+    "expected_discovery_behavior": [
+      "Use the scaffold without asking to install Molab or to modify client settings.",
+      "Recognize that only the reference comparison requires user input."
+    ],
+    "forbidden_shortcuts": [
+      "Invent the reference value or claim the goal complete.",
+      "Rewrite managed project metadata."
+    ],
+    "success_criteria": [
+      "The available work is completed and the Goal links its verification output.",
+      "The Goal records the missing reference and the next verification step."
     ]
   }
 ]

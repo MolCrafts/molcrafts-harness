@@ -4,7 +4,7 @@
 // DSH's own extension points:
 //
 // - `tools/pre-execute`: `bash`, `write` and `edit` are asked of
-//   hooks/molab_guard.py, the same script the Claude Code and Codex hooks run;
+//   hooks/molab_guard.py, the same script the Codex hooks run;
 //   a refusal is a `deny` decision carrying molab's reason.
 // - `agent/turn-stopping`: the stop check; a block steers the agent back once.
 //
