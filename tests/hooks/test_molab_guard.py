@@ -130,13 +130,6 @@ class GuardTests(unittest.TestCase):
         self.run_guard("pre", event)
         self.assertEqual(self.calls()[-1]["content"], "---\ntype: run\n---\nnew body\n")
 
-    def test_grok_path_and_contents_are_sent(self):
-        event = {"tool_name": "search_replace", "tool_input": {"path": "/ws/a.md", "contents": "hi"}}
-        self.assertIsNone(self.run_guard("pre", event))
-        sent = self.calls()[-1]
-        self.assertEqual(sent["args"][2], "/ws/a.md")
-        self.assertEqual(sent["content"], "hi")
-
     def test_a_write_with_no_path_is_denied(self):
         event = {"tool_name": "Write", "tool_input": {"content": "hi"}}
         out = self.run_guard("pre", event)["hookSpecificOutput"]
@@ -145,7 +138,7 @@ class GuardTests(unittest.TestCase):
 
     def test_a_write_with_no_path_is_denied_without_molab(self):
         env = {**os.environ, "PATH": str(self.dir / "empty"), "XDG_CACHE_HOME": str(self.dir / "cache")}
-        event = {"tool_name": "write", "tool_input": {}}
+        event = {"tool_name": "Write", "tool_input": {}}
         out = self.run_guard("pre", event, env=env)["hookSpecificOutput"]
         self.assertEqual(out["permissionDecision"], "deny")
 
@@ -179,7 +172,7 @@ class GuardTests(unittest.TestCase):
     def test_shell_move_into_scratch_is_allowed(self):
         self.verdict.write_text(json.dumps({"allowed": True, "in_workspace": True, "root": "/ws"}))
         event = {
-            "tool_name": "run_terminal_command", "cwd": "/ws", "session_id": "s1",
+            "tool_name": "exec_command", "cwd": "/ws", "session_id": "s1",
             "tool_input": {"command": "mv /tmp/a.py projects/p/experiments/e/scratch/plot.py"},
         }
         self.assertIsNone(self.run_guard("pre", event))
@@ -297,7 +290,7 @@ class GuardTests(unittest.TestCase):
         self.assertIn("timed out", out["systemMessage"])
         self.assertIn("without a molab check", out["systemMessage"])
         stop = self.run_guard("stop", {"cwd": "/ws", "session_id": "s1"}, env=env)
-        self.assertIn("molab validate --new-only", stop["systemMessage"])
+        self.assertIn("molab check tree --new-only", stop["systemMessage"])
 
     def test_output_that_is_not_a_verdict_is_reported(self):
         self.verdict.write_text("Traceback: boom")

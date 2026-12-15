@@ -1,9 +1,10 @@
-"""Forward agent writes, shell commands, and session stop to molab.
+"""Forward Codex and DeepSeek Harness writes, shell commands, and session stop to molab.
 
-The same events arrive from Claude Code, Grok, Codex (its hooks speak the
-same protocol; a file edit is an ``apply_patch`` patch), and DeepSeek Harness
-(the harness's DSH plugin in ``dsh/`` translates its tool calls into these
-events).
+Claude Code needs no guard: its hooks run ``molab check hook`` (``hooks.json``),
+which reads Claude Code's events itself. Codex's hooks speak the same protocol,
+but a file edit is an ``apply_patch`` patch and its shell tools have names molab
+does not know. DeepSeek Harness has no hooks; the harness's DSH plugin in
+``dsh/`` translates its tool calls into these events.
 
 This file holds no layout rule. It turns a hook event into `molab check`
 calls and turns molab's verdict back into the hook's answer. A file write
@@ -38,7 +39,7 @@ _PROBLEMS = []
 _UNCHECKED = {
     "pre": "This change went ahead without a molab check.",
     "start": "No snapshot was taken, so the stop check falls back to the workspace baseline.",
-    "stop": "The workspace was not checked before stopping; run `molab validate --new-only`.",
+    "stop": "The workspace was not checked before stopping; run `molab check tree --new-only`.",
 }
 
 def _tool_inventory():
@@ -53,17 +54,6 @@ WRITE_TOOLS = set(_INVENTORY["write"])
 SHELL_TOOLS = set(_INVENTORY["shell"])
 #: Codex edits files with one patch naming every file it adds, updates, deletes or moves.
 PATCH_TOOLS = set(_INVENTORY["patch"])
-PATH_KEYS = (
-    "file_path",
-    "filePath",
-    "path",
-    "notebook_path",
-    "notebookPath",
-    "target_notebook",
-    "targetNotebook",
-)
-CONTENT_KEYS = ("content", "contents")
-EDIT_TOOLS = {"Edit", "MultiEdit", "search_replace", "hashline_edit", "StrReplace"}
 
 
 def molab(*args):
@@ -103,30 +93,22 @@ def molab(*args):
     return verdict
 
 
-def _event_value(event, snake, camel, default=None):
-    if snake in event:
-        return event[snake]
-    if camel in event:
-        return event[camel]
-    return default
-
-
 def _input(event):
-    data = _event_value(event, "tool_input", "toolInput", {})
+    data = event.get("tool_input", {})
     return data if isinstance(data, dict) else {}
 
 
 def _tool(event):
-    return str(_event_value(event, "tool_name", "toolName", "") or "")
+    return str(event.get("tool_name") or "")
 
 
 def _session(event):
-    raw = _event_value(event, "session_id", "sessionId", None) or "default"
+    raw = event.get("session_id") or "default"
     return re.sub(r"[^A-Za-z0-9_-]", "_", str(raw))[:80] or "default"
 
 
 def _truncated(event):
-    return bool(_event_value(event, "tool_input_truncated", "toolInputTruncated", False))
+    return bool(event.get("tool_input_truncated", False))
 
 
 def _state_path(session):
@@ -269,41 +251,26 @@ def _trace(mode, event):
 
 
 def _file_path(data):
-    for key in PATH_KEYS:
-        value = data.get(key)
-        if isinstance(value, str) and value.strip():
-            return value
-    return None
+    value = data.get("file_path")
+    return value if isinstance(value, str) and value.strip() else None
 
 
 def _full_content(data):
-    for key in CONTENT_KEYS:
-        value = data.get(key)
-        if isinstance(value, str):
-            return value
-    return None
+    value = data.get("content")
+    return value if isinstance(value, str) else None
 
 
-def proposed(tool, data, path):
-    """The file's full content after the edit, or None when it cannot be known."""
-    if tool in {"Write", "write"}:
-        return _full_content(data)
-    edits = data.get("edits") if tool == "MultiEdit" else [data] if tool in EDIT_TOOLS else None
-    if edits is None:
-        return _full_content(data)
-    if not isinstance(edits, list) or not all(isinstance(edit, dict) for edit in edits):
+def proposed(data, path):
+    """The file's full content after an Edit, or None when it cannot be known."""
+    if "old_string" not in data:
         return None
     try:
         with open(path, encoding="utf-8") as handle:
             text = handle.read()
     except OSError:
-        return _full_content(data)
-    for edit in edits:
-        if "old_string" not in edit:
-            return None
-        old, new = edit.get("old_string", ""), edit.get("new_string", "")
-        text = text.replace(old, new) if edit.get("replace_all") else text.replace(old, new, 1)
-    return text
+        return None
+    old, new = data.get("old_string", ""), data.get("new_string", "")
+    return text.replace(old, new) if data.get("replace_all") else text.replace(old, new, 1)
 
 
 def _absolute(path, cwd):
@@ -315,8 +282,8 @@ def _absolute(path, cwd):
 
 def _command_cwd(event, data):
     raw = data.get("cwd") if isinstance(data.get("cwd"), str) else None
-    raw = raw or _event_value(event, "cwd", "cwd") or os.getcwd()
-    return _absolute(str(raw), _event_value(event, "cwd", "cwd") or os.getcwd())
+    raw = raw or event.get("cwd") or os.getcwd()
+    return _absolute(str(raw), event.get("cwd") or os.getcwd())
 
 
 def _check_path(path, op, content):
@@ -367,9 +334,9 @@ def pre_write(event, data):
         return deny("This edit has no file path molab can check.")
     tool = _tool(event)
     content = _full_content(data)
-    if content is None and tool not in {"Write", "write"}:
-        content = proposed(tool, data, path)
-    op = "write" if tool in {"Write", "write"} else "edit"
+    if content is None and tool != "Write":
+        content = proposed(data, path)
+    op = "write" if tool == "Write" else "edit"
     verdict = _check_path(path, op, content)
     _note(_session(event), verdict)
     return _refusal(verdict)
@@ -395,7 +362,7 @@ def pre_patch(event, data):
     patch = _patch_text(data)
     if patch is None:
         return deny("This patch has no body molab can check.")
-    base = _event_value(event, "cwd", "cwd") or os.getcwd()
+    base = event.get("cwd") or os.getcwd()
     changes = patch_changes(patch, base)
     if not changes:
         return deny("This patch names no file molab can check.")
@@ -423,7 +390,7 @@ def pre(event):
 
 def start(event):
     session = _session(event)
-    cwd = _event_value(event, "cwd", "cwd") or os.getcwd()
+    cwd = event.get("cwd") or os.getcwd()
     verdict = molab("tree", cwd, "--snapshot", session)
     if verdict and isinstance(verdict.get("root"), str):
         roots = _load_roots(session)
@@ -436,7 +403,7 @@ def start(event):
 
 def stop(event):
     session = _session(event)
-    cwd = _event_value(event, "cwd", "cwd") or os.getcwd()
+    cwd = event.get("cwd") or os.getcwd()
     targets = []
     for item in [*_load_roots(session), cwd]:
         if item and item not in targets:
