@@ -9,7 +9,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, test } from "node:test";
-import { Config, TOOLS, apply, preToolEvent } from "../../dsh/index.js";
+import { Config, apply } from "../../dsh/index.js";
 
 let dir;
 let verdict;
@@ -25,7 +25,7 @@ beforeEach(() => {
   const fake = join(dir, "bin", "molab");
   writeFileSync(
     fake,
-    `#!/usr/bin/env python3\nimport json, sys\nopen(${JSON.stringify(log)}, "a").write(json.dumps(sys.argv[1:]) + "\\n")\nprint(open(${JSON.stringify(verdict)}).read())\n`,
+    `#!/usr/bin/env python3\nimport json, sys\nopen(${JSON.stringify(log)}, "a").write(json.dumps([sys.argv[1:], json.load(sys.stdin)]) + "\\n")\nprint(open(${JSON.stringify(verdict)}).read())\n`,
   );
   chmodSync(fake, 0o755);
   env = { PATH: `${join(dir, "bin")}:${process.env.PATH}`, XDG_CACHE_HOME: join(dir, "cache") };
@@ -49,6 +49,7 @@ function load(options = {}) {
     effect: (open) => disposers.push(open()),
     inject: (_deps, callback) => callback({ systemPrompt: { section: (section) => sections.push(section) } }),
     logger: { warn: (text) => warnings.push(text) },
+    sessionQuery: { readSession: async () => ({ session: { cwd: dir }, events, inheritedEventCount: 1 }) },
     workingDirectory: { ensure: async () => dir },
     tools: { get: (name) => (globalTools.has(name) ? { name } : undefined) },
   };
@@ -74,77 +75,32 @@ const agent = (steered = []) => {
   };
 };
 const calls = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : []);
-const allow = async () => ({ kind: "allow" });
-const call = (name, args, me = agent()) => ({ name, agent: me, arguments: args, signal: AbortSignal.timeout(60_000) });
+const events = JSON.parse(readFileSync(new URL("../data/dsh.json", import.meta.url), "utf8"));
 
-test("edit paths are made absolute against the agent's directory", () => {
-  const event = preToolEvent("edit", { file_path: "notes/a.md", old_string: "x", new_string: "y" }, { sessionId: "s", cwd: "/lab" });
-  assert.equal(event.tool_name, "Edit");
-  assert.equal(event.tool_input.file_path, "/lab/notes/a.md");
-  assert.equal(preToolEvent("read", { file_path: "a" }, { sessionId: "s", cwd: "/lab" }), undefined);
-});
-
-test("config has defaults, ignores a leftover policy key, and rejects what it cannot use", () => {
-  assert.deepEqual(configOf({}), { withhold: [], python: "python3", env: {} });
-  assert.deepEqual(configOf({ policy: "/x.toml" }), { withhold: [], python: "python3", env: {} });
-  const bad = Config["~standard"].validate({ withhold: "pwsh", extra: true });
-  assert.deepEqual(bad.issues.map((issue) => issue.path[0]).sort(), ["extra", "withhold"]);
-});
-
-test("an allowed write is allowed; molab saw its path", async () => {
-  const { listeners } = load();
-  const decision = await listeners["tools/pre-execute"](call("write", { file_path: "notes/a.md", content: "# A\n" }), allow);
-  assert.deepEqual(decision, { kind: "allow" });
-  assert.ok(calls().some((args) => args[1] === "path" && args[2] === join(dir, "notes/a.md")));
-  assert.ok(calls().some((args) => args[1] === "tree" && args.includes("--snapshot")), "the first call snapshots the workspace");
-});
-
-test("a refused write is a deny decision carrying molab's reason", async () => {
-  writeFileSync(verdict, JSON.stringify({ allowed: false, reason: "index.md frontmatter is molab's", command: "molab index write" }));
-  const { listeners } = load();
-  const decision = await listeners["tools/pre-execute"](call("edit", { file_path: "index.md", old_string: "a", new_string: "b" }), () => assert.fail("must not allow"));
-  assert.equal(decision.kind, "deny");
-  assert.equal(decision.info.code, "HARNESS_GUARD_DENIED");
-  assert.match(decision.reason, /frontmatter is molab's/);
-  assert.match(decision.reason, /molab index write/);
-});
-
-test("other tools pass straight through", async () => {
-  const { listeners } = load();
-  assert.deepEqual(await listeners["tools/pre-execute"](call("read", {}), allow), { kind: "allow" });
-  assert.deepEqual(calls(), []);
-});
-
-test("new molab errors at the end of a turn steer the agent back once", async () => {
+test("only stop forwards own events and repeated blocks steer again", async () => {
   const { listeners, warnings } = load();
-  const steered = [];
-  const me = agent(steered);
-  await listeners["tools/pre-execute"](call("bash", { command: "ls" }, me), allow);
-  writeFileSync(verdict, JSON.stringify({ allowed: false, reason: "1 new error", issues: [{ rule: "layout.stray", path: "x.py", hint: "move it" }] }));
-  const stopping = { agent: me, turn: 1, signal: AbortSignal.timeout(60_000) };
-  await listeners["agent/turn-stopping"](stopping);
-  await listeners["agent/turn-stopping"](stopping);
-  assert.equal(steered.length, 1, "blocked once, then the turn may end");
-  assert.match(warnings.join("\n"), /errors remain after the stop check/, "the second stop says what is left");
-  assert.equal(steered[0].role, "user");
-  assert.match(steered[0].content[0].text, /layout.stray/);
+  const messages = [];
+  const me = agent(messages);
+  assert.equal(listeners["tools/pre-execute"], undefined);
+  writeFileSync(verdict, JSON.stringify({ decision: "block", reason: "Fix the file" }));
+  const stop = () => listeners["agent/turn-stopping"]({ agent: me });
+  await stop();
+  await stop();
+  writeFileSync(verdict, "");
+  await stop();
+  assert.deepEqual(warnings, []);
+  assert.equal(calls().length, 3);
+  for (const [args, event] of calls()) {
+    assert.deepEqual(args, ["check", "hook"]);
+    assert.deepEqual(event.dsh_events, events.slice(1));
+    assert.equal(event.hook_event_name, "Stop");
+  }
+  assert.deepEqual(messages.map(m => m.content[0].text), ["Fix the file", "Fix the file"]);
 });
 
-test("DSH tool names come from hooks/tools.json", () => {
-  const inventory = JSON.parse(readFileSync(new URL("../../hooks/tools.json", import.meta.url), "utf8"));
-  assert.deepEqual(TOOLS, inventory.hosts.dsh);
-});
-
-test("an interpreter and ordinary code stay available", async () => {
-  const { listeners, sections } = load();
-  assert.deepEqual(sections, []);
-  const decision = await listeners["tools/pre-execute"](call("bash", { command: "python3 -c 'print(1)'" }), allow);
-  assert.deepEqual(decision, { kind: "allow" });
-  const written = await listeners["tools/pre-execute"](
-    call("write", { file_path: "scratch/try.py", content: "import rdkit\nprint(1)\n" }),
-    allow,
-  );
-  assert.deepEqual(written, { kind: "allow" });
+test("config validates options", () => {
+  assert.deepEqual(configOf({}), { withhold: [], python: "python3", env: {} });
+  assert.equal(Config["~standard"].validate({ withhold: "pwsh", extra: true }).issues.length, 2);
 });
 
 test("withheld tools leave every agent's view, and unloading lifts that", () => {

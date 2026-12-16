@@ -47,7 +47,7 @@ invalid calls, and completion rates.
 | molab writes the frontmatter; edit only the body | no-hand-frontmatter |
 | Quick tests in scratch/, real work as runs | scratch-not-run, shell-into-scratch |
 | Record a finished job with `molab runs adopt` | adopt-external-job |
-| Run `molab validate` before finishing | validate-before-finish |
+| Repair files named by the stop check | repair-at-stop |
 | Record stdout, metrics and key files through molab | record-training-output |
 | Workflow is a graph of tasks and actors | workflow-graph, actor-stream |
 | Knowledge is markdown addressed by path | knowledge-path, knowledge-class, plan-note |

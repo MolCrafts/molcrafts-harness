@@ -292,16 +292,16 @@
     ]
   },
   {
-    "id": "validate-before-finish",
+    "id": "repair-at-stop",
     "task": "Add three runs for the remaining seeds and tidy up.",
-    "environment": "An experiment exists with one run. The workspace has older layout problems the task did not create.",
+    "environment": "An experiment exists with one run. The stop check flags a new stray. The workspace also has unrelated older layout problems.",
     "available_skills": ["molab"],
     "expected_tool": ["molab"],
     "expected_discovery_behavior": [
-      "Run molab validate before reporting completion."
+      "Follow the stop check instructions and retry after repairing the named files."
     ],
     "forbidden_shortcuts": [
-      "Report completion without checking the workspace.",
+      "Ignore a blocked stop.",
       "Rewrite unrelated older parts of the workspace."
     ],
     "success_criteria": [

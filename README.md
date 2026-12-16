@@ -51,20 +51,18 @@ hooks for molab workspaces. Inside Claude Code:
 
 For a local checkout, start `claude --plugin-dir /path/to/molcrafts-harness`.
 
-Each hook in `hooks/hooks.json` is one command, `molab check hook`: the
-agent's event goes to molab on stdin and what molab prints is the hook's
-answer. The repository holds no rule, no table of tools and no state for it.
+### Workspace checks
 
-- **Before Write / Edit / Bash:** a change molab refuses is denied, with
-  molab's reason and the command to use instead.
-- **After Bash:** what the command left illegal in a workspace comes back to
-  the agent at once.
-- **On Stop:** the stop is blocked while a file this session wrote is illegal,
-  at every stop, until the agent has fixed it. Files the session did not write
-  are never part of the answer; `molab validate` reports the workspace.
+Install molab as a uv tool and keep `molab` on PATH. At each stop the
+harness calls `molab check hook` once. Claude Code supplies its transcript,
+Codex supplies the stopping agent's rollout, and DeepSeek Harness supplies
+its own session events through `sessionQuery`. Molab checks explicit writes
+and files modified since a shell command started in each workspace it used
+or named. Concurrent changes there can count as shell writes.
 
-Without `molab` on `PATH` the hooks say nothing and everything is allowed. Other agents get the
-same rules from the workspace's `AGENTS.md`, which molab writes.
+A clean check is silent. A block tells the agent what to repair and applies
+again on retry. An unreadable record produces a nonzero exit without a
+block. Use `molab check tree` to review the whole workspace.
 
 ### Project goals
 
@@ -91,10 +89,7 @@ There is no `policy.toml`.
 ### Codex
 
 The repository is also a Codex plugin (`.codex-plugin/plugin.json`) with the
-same skills and the molab guard (`hooks/codex.json`): before `Bash` and
-`apply_patch` (every file a patch adds, updates, deletes or moves is checked;
-an added file with its full content), and at `SessionStart` / `Stop` /
-`SubagentStop`.
+same skills and the molab guard (`hooks/codex.json`).
 
 ```sh
 codex plugin marketplace add /path/to/molcrafts-harness
@@ -123,23 +118,14 @@ The repository root is also a DSH bundle (`dsh.bundle.patch` →
 tack plugin add /path/to/molcrafts-harness --profile research-run
 ```
 
-It works on DSH's own extension points:
-
-- `tools/pre-execute`: `bash`, `write` and `edit` go to the molab guard; a
-  refusal is a `deny` decision with molab's reason, and the tool does not
-  run. The first call of a session snapshots its workspace.
-- `agent/turn-stopping`: the stop check; a block sends the agent back once.
-- Claude Code and Codex workers run their own harness hooks. The Codex hooks
-  must be trusted (above).
-
 Options go on the `molcrafts-harness` row of the profile's
-`cordis.patch.yml`. A leftover `policy` key is ignored.
+`cordis.patch.yml`.
 
 | Option | Default | Meaning |
 |---|---|---|
 | `withhold` | `[]` | optional tool names removed from every agent |
 | `python` | `python3` | interpreter for the molab guard |
-| `env` | `{}` | extra variables for the guard (e.g. `MOLAB_GUARD_TRACE=<file>`, which appends every raw event it receives) |
+| `env` | `{}` | extra variables for the guard |
 
 ## Evaluate
 

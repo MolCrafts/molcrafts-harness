@@ -15,16 +15,18 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 HOOKS = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]
-EVENT = {"hook_event_name": "Stop", "session_id": "s1", "cwd": "/ws"}
+EVENT = json.loads((ROOT / "tests/data/claude.json").read_text())
 
 
 def commands():
     return [hook["command"] for groups in HOOKS.values() for group in groups for hook in group["hooks"]]
 
 
-class HookTests(unittest.TestCase):
+class HookEnvironment(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.dir = Path(directory.name)
         self.seen = self.dir / "seen.json"
         fake = self.dir / "bin" / "molab"
         fake.parent.mkdir()
@@ -39,9 +41,11 @@ class HookTests(unittest.TestCase):
     def run_command(self, command, env):
         return subprocess.run(["sh", "-c", command], input=json.dumps(EVENT), capture_output=True, text=True, env=env)
 
-    def test_every_hook_is_the_same_single_molab_call(self):
-        self.assertEqual(set(HOOKS), {"PreToolUse", "PostToolUse", "Stop"})
-        self.assertEqual(len(set(commands())), 1)
+
+class HookTests(HookEnvironment):
+    def test_only_one_stop_command_is_registered(self):
+        self.assertEqual(set(HOOKS), {"Stop"})
+        self.assertEqual(len(commands()), 1)
         self.assertIn("molab check hook", commands()[0])
 
     def test_the_event_reaches_molab_unchanged_and_its_answer_comes_back(self):
