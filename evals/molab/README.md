@@ -40,7 +40,7 @@ invalid calls, and completion rates.
 | Skill decision | Cases |
 | --- | --- |
 | Use molab for the research record | init-workspace, hierarchy |
-| `molab init` adopts an existing directory and rewrites a wrong meta or index; then tidy strays by hand | tidy-existing-workspace |
+| `molab init` adopts an existing directory and never rewrites or upgrades its meta or index; then tidy strays by hand | tidy-existing-workspace |
 | Read installed help before unfamiliar commands | unknown-syntax, missing-command, init-workspace |
 | Workspace, project, experiment, run | hierarchy, workspace-boundary |
 | Navigate down from the root index.md | navigate-by-index, find-experiment-code |

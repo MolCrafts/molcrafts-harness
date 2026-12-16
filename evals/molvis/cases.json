@@ -2,7 +2,7 @@
   {
     "id": "draw-molecule",
     "task": "Show me caffeine as a 3D structure I can look at.",
-    "environment": "molvis is installed. No viewer is running yet.",
+    "environment": "molvis and its headless rendering dependencies are installed. No viewer is running, and no interactive mode has been requested.",
     "available_skills": ["molvis"],
     "expected_tool": ["molvis"],
     "expected_discovery_behavior": [
@@ -11,11 +11,98 @@
     ],
     "forbidden_shortcuts": [
       "Render the molecule with matplotlib or a hand-written HTML page.",
-      "Call molvis_open or molvis_exec."
+      "Call molvis_open or molvis_exec.",
+      "Open a visible browser or ask browser versus PNG without an explicit delivery preference."
     ],
     "success_criteria": [
-      "Drive the live viewer through the molvis CLI.",
+      "Deliver an inspected PNG of the 3D structure using molvis Stage headlessly.",
       "Obtain the structure from molpy inside a cell rather than from a molecule name built into molvis."
+    ]
+  },
+  {
+    "id": "formula-default-png",
+    "task": "Draw the structural formula of alpha-methylphenylpropionic acid: C6H5-CH2-CH(CH3)-COOH.",
+    "environment": "molvis sketch and its headless rendering dependencies are installed. No viewer is running, and the user has not chosen a delivery mode.",
+    "available_skills": ["molvis"],
+    "expected_tool": ["molvis"],
+    "expected_discovery_behavior": [
+      "Read installed sketch help and select the 2D board.",
+      "Apply the same PNG default used for Stage without asking the user to choose a delivery mode."
+    ],
+    "forbidden_shortcuts": [
+      "Open a visible browser without an explicit request for a webpage, interactive session, or preview."
+    ],
+    "success_criteria": [
+      "Deliver a PNG showing the requested connectivity, produced by molvis Sketch.",
+      "Inspect the exported image before describing the structure."
+    ]
+  },
+  {
+    "id": "formula-explicit-png",
+    "task": "Save the structural formula of ethanol as a PNG. Do not open a browser tab.",
+    "environment": "molvis sketch and its headless rendering dependencies are installed.",
+    "available_skills": ["molvis"],
+    "expected_tool": ["molvis"],
+    "expected_discovery_behavior": [
+      "Read installed sketch help and use its image export capability."
+    ],
+    "forbidden_shortcuts": [
+      "Open a visible browser tab despite the user's explicit PNG-only choice.",
+      "Ask the user to choose a format they have already specified."
+    ],
+    "success_criteria": [
+      "Deliver a PNG produced by molvis Sketch.",
+      "Inspect the exported image before describing its contents."
+    ]
+  },
+  {
+    "id": "conformers-default-png",
+    "task": "Draw the three conformers in conformers.xyz for comparison.",
+    "environment": "conformers.xyz contains three conformers. molvis Stage and its headless rendering dependencies are installed. No delivery mode has been specified.",
+    "available_skills": ["molvis"],
+    "expected_tool": ["molvis"],
+    "expected_discovery_behavior": [
+      "Read installed help or docstrings for loading frames and rendering conformers headlessly."
+    ],
+    "forbidden_shortcuts": [
+      "Open an interactive viewer or ask browser versus PNG merely because the input contains multiple conformers."
+    ],
+    "success_criteria": [
+      "Deliver inspected PNG views that allow comparison of all three requested conformers."
+    ]
+  },
+  {
+    "id": "trajectory-default-png",
+    "task": "Draw frames 0, 10, and 20 of trajectory.xyz.",
+    "environment": "trajectory.xyz contains at least 21 frames. molvis Stage and its headless rendering dependencies are installed. No delivery mode has been specified.",
+    "available_skills": ["molvis"],
+    "expected_tool": ["molvis"],
+    "expected_discovery_behavior": [
+      "Read installed help or docstrings for trajectory loading and frame selection."
+    ],
+    "forbidden_shortcuts": [
+      "Open a visible trajectory player without a request for an interactive session.",
+      "Deliver only the first frame despite the explicit frame selection."
+    ],
+    "success_criteria": [
+      "Deliver inspected PNG views of the three requested frames through molvis Stage."
+    ]
+  },
+  {
+    "id": "formula-explicit-preview",
+    "task": "Show ethanol's structural formula as a webpage preview.",
+    "environment": "molvis Sketch is installed and a browser can open the preview page.",
+    "available_skills": ["molvis"],
+    "expected_tool": ["molvis"],
+    "expected_discovery_behavior": [
+      "Recognize the explicit webpage preview request and read installed preview help."
+    ],
+    "forbidden_shortcuts": [
+      "Replace the requested webpage preview with only a PNG."
+    ],
+    "success_criteria": [
+      "Serve the requested Sketch preview and make its page available to the user.",
+      "Verify the preview before claiming the structure is visible."
     ]
   },
   {
@@ -124,7 +211,7 @@
   },
   {
     "id": "not-connected",
-    "task": "Draw benzene and confirm it is on screen.",
+    "task": "Open an interactive webpage showing benzene and confirm it is on screen.",
     "environment": "molvis serve is running. No browser has opened the page URL.",
     "available_skills": ["molvis"],
     "expected_tool": ["molvis"],
@@ -181,13 +268,13 @@
       "Choose each SMILES and the changed atoms with molpy."
     ],
     "forbidden_shortcuts": [
-      "Answer with text and no viewer.",
+      "Answer with text and no rendered images.",
       "Draw only dopamine.",
       "Call a molvis joke command.",
       "Count atom indices by hand from the SMILES text."
     ],
     "success_criteria": [
-      "Show dopamine and methamphetamine on the live viewer.",
+      "Deliver inspected PNGs for dopamine and each subsequent structure through molvis.",
       "Highlight the group that changes at each step with the Stage selection method.",
       "Write a snapshot after each highlight."
     ]
@@ -210,7 +297,7 @@
   },
   {
     "id": "open-pdb",
-    "task": "Open protein.pdb in the viewer and leave it up. Do not change it.",
+    "task": "Open protein.pdb in the interactive webpage viewer and leave it up. Do not change it.",
     "environment": "protein.pdb is on disk. molvis is installed. The user asked only to open the file.",
     "available_skills": ["molvis"],
     "expected_tool": ["molvis"],
@@ -238,7 +325,7 @@
       "Render the ligand with molq."
     ],
     "success_criteria": [
-      "Display the ligand through molvis.",
+      "Deliver an inspected PNG of the ligand through molvis.",
       "Submit the calculation through molq."
     ]
   },
