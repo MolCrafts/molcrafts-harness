@@ -113,7 +113,8 @@ behavior that is scored afterwards from the transcript. The first case of
     scheduler-managed jobs
   - `molvis`: drawings of molecules, trajectories, conformers and structural
     formulae, as PNG unless a live viewer is requested
-  - `molplot`: data plots with the MolPlot preset, saved as PNG
+  - `molplot`: data plots with the MolPlot preset, shown live in the MolPlot
+    panel or workbench; no image file unless a format is named
   - Limits checked on every skill: at most 300 words and 50 lines, with a
     name that matches its directory
 - molab guard
@@ -130,7 +131,7 @@ behavior that is scored afterwards from the transcript. The first case of
   - DSH plugin options: `withhold`, `python`, `env`
   - `hooks/codex_trust.py`: lists and trusts the guard hooks of Codex
 - Evaluation
-  - Cases: 21 for molab, 16 for molq, 21 for MolVis, 10 for MolPlot
+  - Cases: 21 for molab, 16 for molq, 21 for MolVis, 23 for MolPlot
   - Case fields: task, environment, available skills, expected tool,
     expected discovery behavior, forbidden shortcuts, success criteria
   - Procedure: paired runs with and without the skill, scored from the
