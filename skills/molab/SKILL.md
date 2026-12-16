@@ -18,8 +18,8 @@ Register compute destinations in molq first.
 Tidy strays by hand into `scratch/`.
 
 An experiment defines parameters. A run is one execution. Use `scratch/` for
-quick experiment tests and `molab runs adopt` for finished jobs. When molab
-is available, run `molab validate` before finishing and fix errors you added.
+quick experiment tests and `molab runs adopt` for finished jobs. If the stop
+check blocks completion, repair the files it names and try again.
 
 ## Project Goal
 
