@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "description": "MolCrafts skills (installed with Vercel skills) and the molab workspace guard for Claude Code, Codex and DeepSeek Harness",
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "type": "module",
   "exports": {
     ".": "./dsh/index.js",
