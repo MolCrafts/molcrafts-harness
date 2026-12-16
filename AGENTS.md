@@ -7,13 +7,10 @@ plugin for distribution. No custom installer, registry, version resolver, RAG,
 MCP gateway, or agent runtime without a concrete evaluation failure
 demonstrating the need.
 
-Hooks are the one exception, and they were added after such a failure. Agents
-wrote a molab workspace by hand: files beside experiment records, hand-made
-records, finished jobs never recorded. Claude Code passes its event directly to
-`molab check hook`. Molab checks a proposed write, audits a shell command's
-output and checks the session's files at stop. Codex and DSH use
-`hooks/molab_guard.py` to translate their events, forward commands and edits
-to molab and check the session snapshot at stop. Workspace rules belong to molab.
+Every host forwards only the stop to `molab check hook` on PATH. Molab reads
+the session record and blocks each stop with repair instructions for the
+agent while its files violate workspace rules. Keep rules and transcript
+readers in molab. Host adapters only translate the stop and its answer.
 
 Skills name the MolCrafts tool that owns a job and ask the agent to do that
 job with that tool. Reading, searching, editing, git, interpreters, package
@@ -25,11 +22,9 @@ that can finish it.
 Every behavior rule should map to an evaluation case. Evaluate decisions and
 observable evidence, not exact command strings. Preserve explicit user choices.
 Skills reach every agent through Vercel skills. Claude Code and Codex register
-their respective hooks (`hooks/hooks.json`, `hooks/codex.json`); DeepSeek
-Harness calls it from the DSH plugin in `dsh/`, which follows DSH's plugin
-conventions (`tools/pre-execute`, `agent/turn-stopping`, a Standard Schema
-`Config`, locale and icon) and only translates DSH tool calls into the same
-events. Keep agent-specific code to that translation.
+hooks in `hooks/hooks.json` and `hooks/codex.json`. The DeepSeek Harness plugin
+in `dsh/` follows DSH conventions (`agent/turn-stopping`, Standard Schema
+`Config`, locale and icon).
 
 Run `python3 -m unittest discover -s tests/skill-quality -v`,
 `python3 -m unittest discover -s tests/hooks -v` and `node --test tests/dsh/*.test.mjs`
