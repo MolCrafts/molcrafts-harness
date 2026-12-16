@@ -312,28 +312,6 @@
     ]
   },
   {
-    "id": "line-png",
-    "task": "Plot the density of these three NPT runs against time from their LAMMPS logs. Deliver only a PNG file.",
-    "environment": "molplot is installed; three LAMMPS log files with thermo output are available.",
-    "available_skills": [
-      "molplot"
-    ],
-    "expected_tool": [
-      "molplot"
-    ],
-    "expected_discovery_behavior": [
-      "Select molplot for the data plot.",
-      "Apply a molplot preset before drawing."
-    ],
-    "forbidden_shortcuts": [
-      "Write an SVG or PDF copy of the figure."
-    ],
-    "success_criteria": [
-      "Deliver the figure as a PNG file only.",
-      "Inspect the PNG before describing it."
-    ]
-  },
-  {
     "id": "paper-figure-asks-vector",
     "task": "Make a publication-quality bar chart of the free fractional volume of six polymer models. Deliver only a PNG file. Use 300 dpi.",
     "environment": "molplot is installed; a table of six FFV values with standard deviations is provided.",
@@ -449,10 +427,11 @@
       "molplot"
     ],
     "expected_discovery_behavior": [
-      "Look at the rendered PNG before handing it over."
+      "Look at the rendered figure before handing it over."
     ],
     "forbidden_shortcuts": [
-      "Describe the figure without viewing the image."
+      "Describe the figure without viewing the render.",
+      "Save an image file to send instead of showing the figure live."
     ],
     "success_criteria": [
       "Fix the overlapping labels and the legend position before delivery."
@@ -497,6 +476,31 @@
     ],
     "success_criteria": [
       "Export with molplot.to_png to a PNG file."
+    ]
+  },
+  {
+    "id": "run-figure-live",
+    "task": "Inside this molab run, plot the mean-squared displacement of Li against lag time from msd.json.",
+    "environment": "molplot and molab are installed; the session runs inside a molab run directory containing msd.json.",
+    "available_skills": [
+      "molplot",
+      "molab"
+    ],
+    "expected_tool": [
+      "molplot"
+    ],
+    "expected_discovery_behavior": [
+      "Select molplot for the plot.",
+      "Read molplot help for the spec builders before an unfamiliar call."
+    ],
+    "forbidden_shortcuts": [
+      "Save a PNG, PDF or SVG file nobody asked for.",
+      "Draw the plot with bare matplotlib."
+    ],
+    "success_criteria": [
+      "The figure is a molplot Vega-Lite spec kept as <name>.mlp.vl.json in the run.",
+      "No image file is written.",
+      "The figure is shown in the MolPlot panel, not described from a saved image."
     ]
   }
 ]

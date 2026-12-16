@@ -24,19 +24,20 @@ Draw on the returned axes. Keep the preset's size and dpi unless the user
 requests another size. Read installed help before an unfamiliar call.
 
 For existing Molplot specs, use `molplot.render` and the preset palette.
-Add missing chart elements to the returned axes. For dashboard-matched PNG
-exports use `molplot.to_png`.
+Add missing chart elements to the returned axes.
 
 Assign the figure to `fig` (or figures to `figs`) and run `molplot serve <script>`.
 Give the user the address. On remote hosts use `--no-open` and forward the port.
 The workbench exports PDF, SVG or PNG. To keep an edit in code, update the
 script and serve it again.
 
-When a file is requested, save PNG by default with `fig.savefig(path)`.
-Honor an explicit format. Inspect the render for overlaps and correct them.
+Show every figure live; do not save image files. Inside a molab run, keep the
+Vega-Lite spec as `<name>.mlp.vl.json` in the run, where the MolPlot panel
+renders it; otherwise serve the script. Save a file only in a format the user
+names. Inspect the render for overlaps and correct them.
 If installed help lists `molplot check`, use it to identify overlapping labels.
 
-Look at a rendered image before describing what the figure shows.
+Look at the rendered figure before describing what it shows.
 
 If `import molplot` fails, tell the user to install `molcrafts-molplot`. Do not
 fall back to bare scienceplots with hand-picked sizes.
