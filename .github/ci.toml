@@ -1,0 +1,22 @@
+# The checks of this repository: MolCrafts/molcrafts-ci/docs/ci.md.
+[tools]
+python = "3.12"
+node = "22"
+
+[check.skills]
+paths = ["skills/*", "evals/*", "tests/skill-quality/*", "*.json", "*.md"]
+run = "python3 -m unittest discover -s tests/skill-quality -v"
+
+# The DeepSeek Harness plugin.
+[check.dsh]
+paths = ["dsh/*", "locale/*", "tests/dsh/*", "tests/data/*", "package.json"]
+run = "node --test tests/dsh/*.test.mjs"
+
+# The tests call the hooks with PATH=/usr/bin:/bin, which must hold python3.
+[check.hooks]
+stage = "master"
+run = "python3 -m unittest discover -s tests/hooks -v"
+
+[check.lint]
+stage = "master"
+run = "uvx pre-commit run --all-files --show-diff-on-failure"
