@@ -174,13 +174,15 @@ behavioral results are included in the repository.
 [`AGENTS.md`](AGENTS.md) states what belongs in this repository. A new tool
 gets one skill and one `evals` directory of the same shape, and a new
 workspace rule goes into molab, not into `hooks`. Changes are submitted as
-pull requests against the `dev` branch and must pass the checks:
+pull requests against the `dev` branch and must pass the checks of
+`.github/ci.toml`. Install the hooks, which run them, once per clone:
 
 ```sh
-python3 -m unittest discover -s tests/skill-quality -v
-python3 -m unittest discover -s tests/hooks -v
-node --test tests/dsh/*.test.mjs
+uv tool install "molcrafts-ci @ git+https://github.com/MolCrafts/molcrafts-ci@v1"
+uvx pre-commit install
 ```
+
+`molci check` runs every check, `molci check dsh` one of them.
 
 ## License
 
