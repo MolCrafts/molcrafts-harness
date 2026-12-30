@@ -5,7 +5,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v molab >/dev/null 2>&1 || exit 0; exec molab check hook",
+            "command": "command -v molab >/dev/null 2>&1 || exit 0; molab check hook || exit 1",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v molab >/dev/null 2>&1 || exit 0; molab check hook || exit 1",
             "timeout": 120
           }
         ]

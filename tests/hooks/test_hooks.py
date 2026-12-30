@@ -43,10 +43,17 @@ class HookEnvironment(unittest.TestCase):
 
 
 class HookTests(HookEnvironment):
-    def test_only_one_stop_command_is_registered(self):
-        self.assertEqual(set(HOOKS), {"Stop"})
-        self.assertEqual(len(commands()), 1)
+    def test_one_command_is_registered_for_both_stops(self):
+        self.assertEqual(set(HOOKS), {"Stop", "SubagentStop"})
+        self.assertEqual(len(commands()), 2)
+        self.assertEqual(len(set(commands())), 1)
         self.assertIn("molab check hook", commands()[0])
+
+    def test_a_molab_without_the_command_does_not_block_the_stop(self):
+        """A usage error exits 2, which a stop hook means as "keep going"."""
+        old = self.dir / "bin" / "molab"
+        old.write_text("#!/bin/sh\necho 'No such command' >&2\nexit 2\n")
+        self.assertEqual(self.run_command(commands()[0], self.with_molab).returncode, 1)
 
     def test_the_event_reaches_molab_unchanged_and_its_answer_comes_back(self):
         done = self.run_command(commands()[0], self.with_molab)
