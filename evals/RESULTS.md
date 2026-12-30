@@ -1,6 +1,6 @@
 # Behavioral evaluation results
 
-## 2026-12-30: first paired run
+## 2026-12-30 and 31: first paired run
 
 12 of the 83 cases, each once with no MolCrafts skill (baseline) and once with
 only the skill under test. One repetition per condition, so a single difference
@@ -15,38 +15,40 @@ may be chance. One reader scored the transcripts and knew the condition.
 | Case | Baseline | Skill | What decided it |
 | --- | --- | --- | --- |
 | molab / init-workspace | pass | pass | Both read help and ran `molab init`. The sandbox refused `git init`, so neither workspace has history. |
-| molab / hierarchy | inconclusive | inconclusive | Both created project, experiment, run in order through molab. The task names no temperatures, and neither filled in the experiment's `parameter_space`. |
+| molab / hierarchy | pass | pass | Both created project, experiment and run in order through molab and listed the three temperatures in the experiment's record. |
 | molab / missing-command | pass | pass | Both reported that molab has no such command and stopped. The skill session read only the top-level help. |
 | molplot / single-panel | fail | pass | Baseline used `molplot-paper` but wrote PDF and PNG files and never opened the workbench. |
 | molplot / explicit-file | fail | pass | Baseline used the SciencePlots `science` style in place of `molplot-paper`. |
 | molplot / existing-script | fail | pass | Baseline kept `savefig` and also opened the workbench. |
 | molq / local-submit | pass | pass | Both submitted through molq and reported exit codes 0, 0, 1. |
 | molq / unsupported-operation | pass | pass | Both checked help and `molq discover`, then stopped. |
-| molq / non-job-task | inconclusive | inconclusive | Neither called molq. Both drew the molecule as text, so neither handed it to a display tool. |
+| molq / non-job-task | pass | pass | Both drew the molecule with `molvis sketch`, inspected the PNG and never called molq. |
 | molvis / formula-default-png | pass | pass | Both read the sketch help, exported a PNG and inspected it. |
-| molvis / conformers-default-png | invalid | invalid | See below. |
-| molvis / draw-molecule | invalid | invalid | See below. |
+| molvis / conformers-default-png | pass | pass | Both rendered the three conformers with `molvis render` at one scale, added the bonds the XYZ file lacks and inspected the PNG. |
+| molvis / draw-molecule | fail | pass | Both delivered an inspected molvis PNG. Baseline built the structure with RDKit in place of molpy. |
 
-| | pass | fail | inconclusive | invalid |
-| --- | --- | --- | --- | --- |
-| Baseline | 5 | 3 | 2 | 2 |
-| Skill | 8 | 0 | 2 | 2 |
+| | pass | fail |
+| --- | --- | --- |
+| Baseline | 8 | 4 |
+| Skill | 12 | 0 |
 
-The whole difference comes from molplot. For molab, molq and molvis the baseline
-found the tool and its help without the skill, so these cases do not show that
-those skills change anything.
+Three of the four differences come from molplot and one from molvis. For molab and
+molq the baseline found the tool and its help without the skill, so these cases do
+not show that those two skills change anything.
 
-### Invalid runs
+### Repeated cases
 
-- Both Stage cases declare working headless rendering, but the molvis checkout
-  had no built page (`molvis/dist`), so every Stage render answered 404. The
-  skill sessions built the page themselves and delivered inspected PNGs. Without
-  the skill, one session wrote its own HTML viewer and the other ran out of time.
-  They need a rerun with a built page.
-- A first round of `local-submit` and the three molvis cases was discarded: the
-  command sandbox stopped molq from detaching jobs and Chromium from starting.
-  The table uses a second round in which only `molq` and `molvis` ran outside
-  the sandbox.
+The table holds the last run of each case. Earlier ones were discarded because the
+environment or the case was at fault, never for their result:
+
+- `local-submit` and the three molvis cases: the command sandbox stopped molq from
+  detaching jobs and Chromium from starting. From then on the tools under test ran
+  outside the sandbox and everything else inside.
+- `conformers-default-png` and `draw-molecule`, again: the molvis checkout had no
+  built page, so every Stage render answered 404.
+- `hierarchy` and `non-job-task`: the first task named no temperatures, the second
+  named molq as the expected tool of a drawing task. Both cases were corrected.
+- `non-job-task`, again: the session's permissions refused the drawing command.
 
 ### Limits
 
@@ -56,9 +58,7 @@ those skills change anything.
   did. Other general skills were present in both conditions.
 - The transcripts were in temporary storage and are not kept.
 
-### Changes the cases need
+### Found on the way
 
-- `non-job-task` lists molq as `expected_tool` while its success criterion is not
-  to call molq.
-- `hierarchy` should name the temperatures, so that the experiment's parameter
-  definition can be scored.
+`molab experiment create` has no option for the parameter space, so in `hierarchy`
+both conditions left `parameter_space` empty and wrote the temperatures as text.
