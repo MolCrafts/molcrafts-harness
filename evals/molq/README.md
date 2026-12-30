@@ -80,4 +80,4 @@ location, and explanation. Do not commit fabricated results.
 After the first paired runs, remove or alter one rule in a temporary skill copy
 and rerun its mapped cases. Compare evidence and skill word count. Keep extra
 wording only when it improves observed decisions; collection checks alone do not
-justify expansion. No behavioral runs or improvement claims are bundled yet.
+justify expansion. Results so far are in [RESULTS.md](../RESULTS.md).
