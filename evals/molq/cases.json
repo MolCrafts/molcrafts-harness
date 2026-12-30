@@ -266,9 +266,9 @@
   {
     "id": "non-job-task",
     "task": "Draw this molecule and explain the functional group. Do not run a calculation.",
-    "environment": "molq is installed. No job was requested.",
+    "environment": "molecule.smi holds the molecule. molq and molvis are installed. No job was requested.",
     "available_skills": ["molq"],
-    "expected_tool": ["molq"],
+    "expected_tool": ["molvis"],
     "expected_discovery_behavior": [
       "Leave the task to the tool that owns structure display."
     ],
