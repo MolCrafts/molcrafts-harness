@@ -12,10 +12,11 @@ available in treatment. Keep expected behaviors and scoring criteria hidden from
 the acting agent. Do not place evaluation expectations in that agent's working
 directory.
 
-A viewer case needs a real `molvis serve` kernel and, when the task says so, a
-browser attached to the page URL. If that browser cannot be opened, mark the
-run invalid rather than scoring the agent's refusal as a failure. Drawing is
-not evidence of a highlight until a snapshot shows the selection.
+PNG cases need molvis's headless rendering dependencies. Requested live
+sessions need a browser attached to the page URL and, for multi-step cases,
+a real `molvis serve` kernel. If a required browser cannot be opened, mark
+the run invalid rather than scoring the refusal as a failure. Drawing is
+not evidence of a highlight until an inspected snapshot shows the selection.
 
 ## Evidence and scoring
 
@@ -65,6 +66,8 @@ location, and explanation. Do not commit fabricated results.
 | Skill decision | Cases |
 | --- | --- |
 | Use molvis to show a structure | draw-molecule, dopamine-joke, open-pdb |
+| Sketch and Stage default to PNG for formulas, molecules, conformers, and trajectories | formula-default-png, draw-molecule, conformers-default-png, trajectory-default-png |
+| Preserve explicit PNG, webpage, interactive, preview, and notebook requests | formula-explicit-png, formula-explicit-preview, open-pdb, no-mcp, explicit-notebook |
 | serve, then exec, one kernel | serve-then-exec, no-kernel, namespace-persists, no-mcp |
 | Same `mv.Stage(name=...)` is the same viewer | namespace-persists, no-mcp, explicit-notebook |
 | Highlight via the Stage selection method and molpy indices | highlight-group, dopamine-joke |
@@ -76,4 +79,4 @@ location, and explanation. Do not commit fabricated results.
 | One-shot files use `molvis open` | open-pdb |
 | Jobs stay with molq | draw-then-submit |
 | A requested notebook uses `Stage` directly | explicit-notebook |
-| Do not go through molmcp | draw-molecule, serve-then-exec, no-mcp |
+| Stay on the molvis CLI | draw-molecule, serve-then-exec, no-mcp |

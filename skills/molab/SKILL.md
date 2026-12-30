@@ -5,36 +5,42 @@ description: Use molab to create and operate a research workspace, the workflow 
 
 # molab
 
-Use the installed `molab` command for the research record. Do not build that
-record as hand-written directories and JSON, and do not reimplement it in
-another tool.
-
-Before an unfamiliar subcommand, read `molab --help` and that subcommand's
-help. The installed command is the authority for verbs and flags. Do not
-invent them.
+Use `molab` for research records. Check subcommand help before unfamiliar calls.
 
 ## Workspace
 
-Workspace, then Project, then Experiment, then Run. A workspace does not know
-workflows or knowledge; those layers write into it. An experiment is the
-parameter definition. A run is one execution of that definition. Parents find
-children by scanning the filesystem, not by a list stored in the parent.
-Create from the top. A compute destination is registered in molq first, then
-named from molab.
+Follow Workspace → Project → Experiment → Run. Read `AGENTS.md` and `index.md`
+at each level. List children with `molab workspace ls .`. Edit only the body.
+Molab owns frontmatter. Register destinations in molq first.
+
+`molab init` adopts a directory without upgrading its records. Keep quick tests
+in `scratch/`. An experiment defines parameters. Record each execution as a run.
+Use `molab runs adopt` for completed jobs. If the stop check blocks completion,
+repair the files it names and try again.
+
+## Recording
+
+Inside a run, use `from molab import print` for its stdout. Record training
+data with `ctx.metrics` (`scalar`, `histogram`, `text`, `json`, `image`) and
+key files with `ctx.register`. A plain script calls `molab.track()`;
+outside molab it writes a directory for `molab runs adopt --from`.
 
 ## Workflow
 
-A workflow is a graph. A task runs once and returns a value. An actor yields
-a stream. Tasks with no unfinished dependency run together. Compile the graph,
-then execute it. Persisted execution state does not replace the source.
-Scheduler submission stays with molq.
+A workflow is a graph. A task runs once and returns a value. An actor yields a
+stream. Independent tasks run together. Compile the graph, then execute it.
 
 ## Knowledge
 
-Knowledge is markdown under `knowledges/`. The path is the identity. There is
-no second database. The class is YAML frontmatter: Note, Literature, Report,
-Finding, Plan, Observation. Report, Finding, Plan, and Observation cite a
-source. Note and Literature do not. Point at PDFs; do not copy them in.
-Read and write through `molab knowledge`.
+Knowledge is markdown under `knowledges/`; the path is the identity. `class:` is
+one of Note, Goal, Literature, Report, Finding, Plan, Observation, Hypothesis,
+Decision, Roadmap, Milestone, Todo, Manuscript. Only Report and Finding must
+link a molab run, asset or execution. Import PDFs with `molab knowledge import literature`. Read
+and write through `molab knowledge`.
 
 Leave molecule display to molvis and the job queue to molq.
+
+## Project Goal
+
+Follow the project's `AGENTS.md` to its Goal. Edit the body, keep artifacts
+in `work/`, verify each criterion and record evidence and remaining work.

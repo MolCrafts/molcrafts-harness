@@ -22,6 +22,11 @@ class CollectionTests(unittest.TestCase):
                 self.assertLessEqual(len(text.splitlines()), 50)
                 self.assertNotIn(str(ROOT.parent), text)
 
+    def test_every_manifest_states_the_same_version(self):
+        manifests = ("package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json")
+        versions = {rel: json.loads((ROOT / rel).read_text())["version"] for rel in manifests}
+        self.assertEqual(len(set(versions.values())), 1, versions)
+
     def test_cases_have_distinct_evaluable_contracts(self):
         names = {path.parent.name for path in (ROOT / "skills").glob("*/SKILL.md")}
         case_files = sorted((ROOT / "evals").glob("*/cases.json"))
@@ -32,7 +37,7 @@ class CollectionTests(unittest.TestCase):
 
     def _assert_case_file(self, path, names):
         cases = json.loads(path.read_text())
-        self.assertTrue(10 <= len(cases) <= 20)
+        self.assertGreaterEqual(len(cases), 10)
         self.assertEqual(len({case["id"] for case in cases}), len(cases))
         self.assertEqual(len({case["task"] for case in cases}), len(cases))
         for case in cases:

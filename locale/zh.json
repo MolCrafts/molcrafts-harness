@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MolCrafts Harness",
+    "description": "Checks the agent’s molab workspace changes at the end of each turn."
+  }
+}
