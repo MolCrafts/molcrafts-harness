@@ -22,7 +22,7 @@ that can finish it.
 Every behavior rule should map to an evaluation case. Evaluate decisions and
 observable evidence, not exact command strings. Preserve explicit user choices.
 Skills reach every agent through Vercel skills. Claude Code and Codex register
-hooks in `hooks/hooks.json` and `hooks/codex.json`. The DeepSeek Harness plugin
+the same hooks, `hooks/hooks.json`. The DeepSeek Harness plugin
 in `dsh/` follows DSH conventions (`agent/turn-stopping`, Standard Schema
 `Config`, locale and icon).
 

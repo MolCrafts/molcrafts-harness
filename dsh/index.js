@@ -1,28 +1,16 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 export const name = "molcrafts-harness";
-export const inject = ["tools", "workingDirectory", "sessionQuery"];
+export const inject = ["workingDirectory", "sessionQuery"];
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const HOOKS = join(ROOT, "hooks");
-const guard = join(HOOKS, "molab_guard.py");
 const GUARD_TIMEOUT_MS = 120_000;
 
 const CONFIG_JSON_SCHEMA = {
   type: "object",
   additionalProperties: false,
   properties: {
-    withhold: {
-      type: "array",
-      items: { type: "string" },
-      default: [],
-      description: "Optional tool names removed from every agent. Empty by default: other tools stay available.",
-    },
-    python: { type: "string", default: "python3", description: "Interpreter for the guard scripts." },
-    env: { type: "object", additionalProperties: { type: "string" }, default: {}, description: "Extra variables for the guard processes." },
+    env: { type: "object", additionalProperties: { type: "string" }, default: {}, description: "Extra variables for the molab process." },
   },
 };
 
@@ -32,12 +20,10 @@ function validateConfig(input) {
   if (input != null && (typeof input !== "object" || Array.isArray(input))) return { issues: [{ message: "config must be an object" }] };
   const value = { ...(input ?? {}) };
   for (const key of Object.keys(value)) if (!(key in CONFIG_JSON_SCHEMA.properties)) issue(key, "unknown option");
-  const { withhold = [], python = "python3", env = {} } = value;
-  if (!Array.isArray(withhold) || withhold.some((item) => typeof item !== "string")) issue("withhold", "must be a list of tool names");
-  if (typeof python !== "string" || python === "") issue("python", "must be a command");
+  const { env = {} } = value;
   if (typeof env !== "object" || env === null || Object.values(env).some((item) => typeof item !== "string")) issue("env", "must map names to strings");
   if (issues.length > 0) return { issues };
-  return { value: { withhold, python, env } };
+  return { value: { env } };
 }
 
 export const Config = {
@@ -49,11 +35,12 @@ export const Config = {
   },
 };
 
-// ── guard processes ─────────────────────────────────────────────────────────
+// ── the guard process ─────────────────────────────────────────────────────────
 
-function runGuard(event, { python, env, cwd, signal }) {
+/** What `molab check hook` answers to the event; null when it has nothing to say or is not installed. */
+function runGuard(event, { env, cwd, signal }) {
   return new Promise((done, fail) => {
-    const child = spawn(python, [guard, "stop"], {
+    const child = spawn("molab", ["check", "hook"], {
       cwd,
       env: { ...process.env, ...env },
       stdio: ["pipe", "pipe", "pipe"],
@@ -64,13 +51,13 @@ function runGuard(event, { python, env, cwd, signal }) {
     let err = "";
     child.stdout.on("data", (chunk) => (out += chunk));
     child.stderr.on("data", (chunk) => (err += chunk));
-    child.on("error", fail);
+    child.on("error", (error) => (error.code === "ENOENT" ? done(null) : fail(error)));
     child.on("close", (code) => {
-      if (code !== 0) return fail(new Error(`${guard} exited ${code}: ${err.trim()}`));
+      if (code !== 0) return fail(new Error(`molab check hook exited ${code}: ${err.trim()}`));
       try {
         done(out.trim() ? JSON.parse(out) : null);
       } catch {
-        fail(new Error(`${guard} answered with something other than JSON: ${out.slice(0, 200)}`));
+        fail(new Error(`molab check hook answered with something other than JSON: ${out.slice(0, 200)}`));
       }
     });
     child.stdin.on("error", fail);
@@ -91,22 +78,7 @@ function harnessMessage(text, summary) {
 // ── the plugin ──────────────────────────────────────────────────────────────
 
 export function apply(ctx, config) {
-  const { withhold, python, env } = config;
-
-  // Withheld tools leave each agent's view; the disposers are kept here too, so
-  // unloading the plugin lifts them even while the agent lives on.
-  const restrictions = new Map();
-  ctx.effect(() => () => {
-    for (const dispose of restrictions.values()) dispose();
-    restrictions.clear();
-  });
-  ctx.on("agent/created", ({ agent }) => {
-    const present = withhold.filter((tool) => ctx.tools.get(tool) !== undefined);
-    if (present.length === 0) return;
-    const dispose = agent.ctx.tools.restrict({ deny: present });
-    restrictions.set(agent, dispose);
-  });
-  ctx.on("agent/disposed", ({ agent }) => restrictions.delete(agent));
+  const { env } = config;
 
   ctx.on("agent/turn-stopping", async ({ agent, signal }) => {
     try {
@@ -121,7 +93,7 @@ export function apply(ctx, config) {
           (index >= inheritedEventCount && row.type.startsWith("tool/"))
         ),
       };
-      const answer = await runGuard(event, { python, env, cwd, signal });
+      const answer = await runGuard(event, { env, cwd, signal });
       if (answer?.decision === "block") {
         agent.steer(harnessMessage(answer.reason, "molab stop check"));
       }

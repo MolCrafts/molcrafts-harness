@@ -1,6 +1,6 @@
 {
   "name": "molcrafts-harness",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "MolCrafts skills (installed with Vercel skills) and the molab workspace guard for Claude Code, Codex and DeepSeek Harness",
   "license": "BSD-3-Clause",

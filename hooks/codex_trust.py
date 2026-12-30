@@ -9,7 +9,7 @@ updating the harness, from a directory inside the workspace:
     python3 hooks/codex_trust.py            # list the guard hooks and their trust
     python3 hooks/codex_trust.py --yes      # trust the ones that are not trusted
 
-Only hooks whose command contains a ``--match`` (default ``molab_guard.py``)
+Only hooks whose command contains a ``--match`` (default ``molab check hook``)
 are touched; nothing else in config.toml changes. The hash written is the
 one Codex reports for the hook's current definition, so editing the hook
 makes Codex ask again.
@@ -71,7 +71,7 @@ def main() -> int:
     parser.add_argument(
         "--match",
         action="append",
-        help="trust only hooks whose command contains this (repeatable; default: molab_guard.py)",
+        help="trust only hooks whose command contains this (repeatable; default: molab check hook)",
     )
     parser.add_argument("--yes", action="store_true", help="write the trust; without it, only list")
     parser.add_argument("--codex", default=os.environ.get("CODEX_BIN") or shutil.which("codex"), help="codex executable")
@@ -80,7 +80,7 @@ def main() -> int:
         print("codex is not on PATH; pass --codex or set CODEX_BIN", file=sys.stderr)
         return 2
     cwds = [os.path.abspath(path) for path in (args.cwd or [os.getcwd()])]
-    matches = args.match or ["molab_guard.py"]
+    matches = args.match or ["molab check hook"]
 
     server = AppServer(args.codex)
     try:

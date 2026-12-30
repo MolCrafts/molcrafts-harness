@@ -1,5 +1,5 @@
-// The DSH plugin, on DSH's own extension points, feeding the real guard
-// scripts. molab itself is a fake that logs every call and answers with a
+// The DSH plugin, on DSH's own extension points, starting the real
+// command. molab itself is a fake that logs every call and answers with a
 // chosen verdict.
 //
 //   node --test tests/dsh
@@ -41,39 +41,20 @@ function configOf(input) {
 function load(options = {}) {
   const listeners = {};
   const warnings = [];
-  const sections = [];
-  const disposers = [];
-  const globalTools = new Set(options.tools ?? ["bash", "write", "edit", "read", "pwsh"]);
   const ctx = {
     on: (event, listener) => (listeners[event] = listener),
-    effect: (open) => disposers.push(open()),
-    inject: (_deps, callback) => callback({ systemPrompt: { section: (section) => sections.push(section) } }),
     logger: { warn: (text) => warnings.push(text) },
     sessionQuery: { readSession: async () => ({ session: { cwd: dir }, events, inheritedEventCount: 1 }) },
     workingDirectory: { ensure: async () => dir },
-    tools: { get: (name) => (globalTools.has(name) ? { name } : undefined) },
   };
   apply(ctx, configOf({ env, ...options.config }));
-  const unload = () => disposers.reverse().forEach((dispose) => dispose?.());
-  return { listeners, warnings, sections, unload };
+  return { listeners, warnings };
 }
 
-const agent = (steered = []) => {
-  const restricted = [];
-  return {
-    session: { id: "session-1" },
-    steer: (message) => steered.push(message),
-    restricted,
-    ctx: {
-      tools: {
-        restrict: (filter) => {
-          restricted.push(filter);
-          return () => restricted.splice(restricted.indexOf(filter), 1);
-        },
-      },
-    },
-  };
-};
+const agent = (steered = []) => ({
+  session: { id: "session-1" },
+  steer: (message) => steered.push(message),
+});
 const calls = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : []);
 const events = JSON.parse(readFileSync(new URL("../data/dsh.json", import.meta.url), "utf8"));
 
@@ -99,15 +80,22 @@ test("only stop forwards own events and repeated blocks steer again", async () =
 });
 
 test("config validates options", () => {
-  assert.deepEqual(configOf({}), { withhold: [], python: "python3", env: {} });
-  assert.equal(Config["~standard"].validate({ withhold: "pwsh", extra: true }).issues.length, 2);
+  assert.deepEqual(configOf({}), { env: {} });
+  assert.equal(Config["~standard"].validate({ env: "PATH", extra: true }).issues.length, 2);
 });
 
-test("withheld tools leave every agent's view, and unloading lifts that", () => {
-  const { listeners, unload } = load({ tools: ["bash", "pwsh"], config: { withhold: ["pwsh"] } });
-  const me = agent();
-  listeners["agent/created"]({ agent: me });
-  assert.deepEqual(me.restricted, [{ deny: ["pwsh"] }], "only withheld tools that exist are named");
-  unload();
-  assert.deepEqual(me.restricted, []);
+test("without molab the stop passes without a warning", async () => {
+  const { listeners, warnings } = load({ config: { env: { PATH: join(dir, "empty") } } });
+  const messages = [];
+  await listeners["agent/turn-stopping"]({ agent: agent(messages) });
+  assert.deepEqual([warnings, messages], [[], []]);
+});
+
+test("a molab that fails is reported and does not block", async () => {
+  const { listeners, warnings } = load();
+  writeFileSync(join(dir, "bin", "molab"), "#!/bin/sh\necho broken >&2\nexit 1\n");
+  const messages = [];
+  await listeners["agent/turn-stopping"]({ agent: agent(messages) });
+  assert.match(warnings[0], /exited 1: broken/);
+  assert.deepEqual(messages, []);
 });

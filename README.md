@@ -8,9 +8,8 @@ with the MolCrafts tools, together with a guard for
 [molab](https://github.com/MolCrafts/molab) workspaces and a set of behavioral
 evaluation cases. There is one skill each for molab, molq, MolVis and MolPlot.
 A skill is a short Markdown file, `SKILL.md`; the guard is one stop hook that
-hands the stopping session to `molab check hook` (directly in Claude Code,
-through a Python script in Codex, through a JavaScript plugin in DeepSeek
-Harness). The repository is used as a skill source for Vercel
+hands the stopping session to `molab check hook` (by a shell command in Claude
+Code and Codex, through a JavaScript plugin in DeepSeek Harness). The repository is used as a skill source for Vercel
 `skills` and as a plugin of each of those three agents.
 
 A coding agent that is given a scientific job tends to reimplement it: it
@@ -48,7 +47,7 @@ the hook never runs a development checkout.
 | Agent | Manifest | Install |
 | --- | --- | --- |
 | Claude Code | `.claude-plugin/`, `hooks/hooks.json` | `/plugin marketplace add MolCrafts/molcrafts-harness`, then `/plugin install molcrafts@molcrafts` |
-| Codex | `.codex-plugin/plugin.json`, `hooks/codex.json` | `codex plugin marketplace add /path/to/molcrafts-harness`, then `codex plugin add molcrafts@molcrafts` |
+| Codex | `.codex-plugin/plugin.json`, `hooks/hooks.json` | `codex plugin marketplace add /path/to/molcrafts-harness`, then `codex plugin add molcrafts@molcrafts` |
 | DeepSeek Harness, through [Tack](https://github.com/MolCrafts/Tack) | `package.json`, `dsh/cordis.patch.yml` | `tack plugin add /path/to/molcrafts-harness --profile research-run` |
 
 Claude Code also loads a local checkout with
@@ -118,7 +117,7 @@ behavior that is scored afterwards from the transcript. The first case of
   - Limits checked on every skill: at most 300 words and 50 lines, with a
     name that matches its directory
 - molab guard
-  - One hook, at stop (Codex also at subagent stop): the host's own record of
+  - One hook, at stop (Claude Code and Codex also at subagent stop): the host's own record of
     the session goes to `molab check hook` (Claude Code's transcript, Codex's
     rollout, DSH's session events)
   - molab checks the files the session wrote and the files a shell command
@@ -128,10 +127,10 @@ behavior that is scored afterwards from the transcript. The first case of
     on every retry until it is fixed; a clean check is silent; an unreadable
     record exits nonzero without blocking
   - The guard holds no rule; `molab check tree` reviews a whole workspace
-  - DSH plugin options: `withhold`, `python`, `env`
+  - DSH plugin option: `env`, extra variables for molab
   - `hooks/codex_trust.py`: lists and trusts the guard hooks of Codex
 - Evaluation
-  - Cases: 21 for molab, 16 for molq, 21 for MolVis, 23 for MolPlot
+  - Cases: at least 10 for each tool
   - Case fields: task, environment, available skills, expected tool,
     expected discovery behavior, forbidden shortcuts, success criteria
   - Procedure: paired runs with and without the skill, scored from the
@@ -150,8 +149,6 @@ behavioral results are included in the repository.
 - Evaluation procedure, evidence and scoring for
   [molab](evals/molab/README.md), [molq](evals/molq/README.md),
   [MolVis](evals/molvis/README.md) and [MolPlot](evals/molplot/README.md)
-- [`hooks/molab_guard.py`](hooks/molab_guard.py): how Codex and DSH stops
-  reach molab
 - [Issue tracker](https://github.com/MolCrafts/molcrafts-harness/issues)
 
 ## Directory organization
@@ -159,8 +156,8 @@ behavioral results are included in the repository.
 - [`skills`](skills): One directory per tool, each with its `SKILL.md`
 - [`evals`](evals): One directory per tool, with `cases.json` and the
   evaluation procedure
-- [`hooks`](hooks): The hook definitions for Claude Code and Codex, the molab
-  guard that Codex and DSH call at stop, and the Codex trust script
+- [`hooks`](hooks): The hooks of Claude Code and Codex, and the Codex trust
+  script
 - [`dsh`](dsh): The DeepSeek Harness plugin and its bundle patch
 - [`locale`](locale): Display metadata of the DSH plugin, in English and
   Chinese
