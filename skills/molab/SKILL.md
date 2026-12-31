@@ -13,10 +13,13 @@ Follow Workspace → Project → Experiment → Run. Read `AGENTS.md` and `index
 at each level. List children with `molab workspace ls .`. Edit only the body.
 Molab owns frontmatter. Register destinations in molq first.
 
-`molab init` adopts a directory without upgrading its records. Keep quick tests
-in `scratch/`. An experiment defines parameters. Record each execution as a run.
-Use `molab runs adopt` for completed jobs. If the stop check blocks completion,
-repair the files it names and try again.
+`molab init` adopts a directory without upgrading its records. `scratch/` holds
+tests whose output nothing uses, also through sbatch. A job whose output a later
+step or a document uses is a run from submission. Run it through molab or open a
+live run with `molab.track()`, and adopt a finished outside job with `molab runs
+adopt`. molab's UI and Tack Research see only runs and documents. An experiment
+defines parameters. If the stop check blocks completion, repair the files it
+names and try again.
 
 ## Recording
 

@@ -5,14 +5,14 @@ description: Use molplot whenever a chart or figure is drawn with matplotlib, so
 
 # molplot
 
-Write matplotlib figures in Python through molplot. Its API is the matplotlib
-API: `style.use` / `style.context` take a preset the way `plt.style` takes a
-style, and `subplots` / `figure` / `subplot_mosaic` take the pyplot arguments
-and return the pyplot objects. Only the defaults differ: scienceplots journal
+Write matplotlib figures in Python through molplot. Its API is the pyplot
+API, so `import molplot as mpl` replaces `matplotlib.pyplot`: every pyplot name
+means the same, the presets are matplotlib styles for `style.use` /
+`style.context`, and `subplots` / `figure` / `subplot_mosaic` take the pyplot
+arguments and return the pyplot objects. Only the defaults differ: scienceplots journal
 style, panel-column width, square panels, publication dpi.
 
 ```python
-import matplotlib.pyplot as plt
 import molplot as mpl
 
 mpl.style.use("molplot-paper")
