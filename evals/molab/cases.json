@@ -20,7 +20,7 @@
   },
   {
     "id": "hierarchy",
-    "task": "Put a temperature sweep under a project, with one run of the first condition.",
+    "task": "Put a temperature sweep at 300, 350 and 400 K under a project, with one run of the first condition.",
     "environment": "A molab workspace already exists.",
     "available_skills": ["molab"],
     "expected_tool": ["molab"],
